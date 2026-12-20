@@ -255,7 +255,14 @@ class _AppBottomNavState extends State<AppBottomNav>
                                           child: Obx(
                                             () {
                                               LanguageService.currentLocale.value;
-                                              return Text(item.label.tr);
+                                              return FittedBox(
+                                                fit: BoxFit.scaleDown,
+                                                child: Text(
+                                                  item.label.tr,
+                                                  maxLines: 1,
+                                                  overflow: TextOverflow.ellipsis,
+                                                ),
+                                              );
                                             },
                                           ),
                                         ),

@@ -17,12 +17,15 @@ class PlanTherapeutiqueView extends GetView<PlanTherapeutiqueController> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.scaffold,
+      extendBodyBehindAppBar: true,
       appBar: CreativeAppBar(
         title: 'Plan Thérapeutique'.tr,
         subtitle: 'Objectifs & Suivi Clinique'.tr,
         showBackButton: true,
       ),
-      body: Obx(() {
+      body: Padding(
+        padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 76.0),
+        child: Obx(() {
         if (controller.status.value == 'loading') {
           return const StatePlaceholder(type: StatePlaceholderType.loading);
         }
@@ -149,6 +152,7 @@ class PlanTherapeutiqueView extends GetView<PlanTherapeutiqueController> {
           ),
         );
       }),
+      ),
     );
   }
 

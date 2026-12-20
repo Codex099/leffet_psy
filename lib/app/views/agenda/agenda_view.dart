@@ -24,6 +24,7 @@ class AgendaView extends GetView<AgendaController> {
     return Scaffold(
       backgroundColor: AppColors.scaffold,
       extendBody: true,
+      extendBodyBehindAppBar: true,
       appBar: CreativeAppBar(
         title: 'Planning & Agenda'.tr,
        subtitle: 'Consultations Cliniques'.tr,
@@ -53,9 +54,13 @@ class AgendaView extends GetView<AgendaController> {
       bottomNavigationBar: const AppBottomNav(currentIndex: 2),
       body: RefreshIndicator(
         onRefresh: () => controller.loadAgenda(forceRefresh: true),
+        edgeOffset: MediaQuery.paddingOf(context).top + 76,
         color: AppColors.primary,
         child: ListView(
-          padding: const EdgeInsets.only(bottom: 120),
+          padding: EdgeInsets.only(
+            top: MediaQuery.paddingOf(context).top + 76,
+            bottom: 120,
+          ),
           children: [
             // ── En-tête Mois & Navigation Semaine ──
               Padding(
@@ -85,11 +90,13 @@ class AgendaView extends GetView<AgendaController> {
                           ),
                           child: Row(
                             children: [
-                              Text(
-                                controller.monthYearTitle,
-                                style: AppTextStyles.iosTitle3.copyWith(
-                                  fontWeight: FontWeight.w800,
-                                  color: AppColors.primary,
+                              Obx(
+                                () => Text(
+                                  controller.monthYearTitle,
+                                  style: AppTextStyles.iosTitle3.copyWith(
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.primary,
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: 4),
@@ -209,16 +216,7 @@ class AgendaView extends GetView<AgendaController> {
                           now.year == day.year &&
                           now.month == day.month &&
                           now.day == day.day;
-                      final dayShorts = [
-                        'LUN',
-                       'MAR',
-                       'MER',
-                       'JEU',
-                       'VEN',
-                       'SAM',
-                       'DIM',
-                     ];
-                      final dayName = dayShorts[day.weekday - 1];
+                      final dayName = controller.formatShortWeekday(day);
                       final hasSessions = controller.hasSessionsOn(day);
 
                       return Expanded(
@@ -378,13 +376,18 @@ class AgendaView extends GetView<AgendaController> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                controller.formattedSelectedDate,
-                style: AppTextStyles.iosSubhead.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+              Expanded(
+                child: Text(
+                  controller.formattedSelectedDate,
+                  style: AppTextStyles.iosSubhead.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
@@ -501,7 +504,7 @@ class AgendaView extends GetView<AgendaController> {
           subtitle:
               '${session.heureDebut} - ${session.heureFin} • ${session.assignedEmployee.isNotEmpty ? "${'Assigné à'.tr} : ${session.assignedEmployee}" : "Non assigné".tr}${session.isGroupe && session.participants != null ? " • ${session.participants!.length} ${'participant(s)'.tr}" : ""}',
           showChevron: true,
-          trailing: StatusBadge.active(label: session.statutLabel.tr),
+          trailing: _buildStatusBadge(session),
           onTap: () async {
             final res = await Get.toNamed(
               AppRoutes.compteRenduSpecialiste,
@@ -514,6 +517,20 @@ class AgendaView extends GetView<AgendaController> {
           },
         ),
       ],
+    );
+  }
+
+  Widget _buildStatusBadge(AgendaSessionItem session) {
+    final s = session.statut.toLowerCase();
+    if (s == 'faite' || s == 'fait' || s == 'terminee') {
+      return StatusBadge.present(label: session.statutLabel.tr);
+    }
+    if (s == 'annulee' || s == 'absent') {
+      return StatusBadge.absent(label: session.statutLabel.tr);
+    }
+    return StatusBadge.custom(
+      label: session.statutLabel.tr,
+      color: AppColors.primary,
     );
   }
 }

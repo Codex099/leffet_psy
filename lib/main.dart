@@ -3,6 +3,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'app.dart';
 import 'app/services/language_service.dart';
+import 'app/services/notification_service.dart';
 import 'app/services/persistent_cache_service.dart';
 import 'app/services/app_update_service.dart';
 
@@ -27,6 +28,9 @@ void main() async {
 
   // Initialiser le cache persistant (SharedPreferences) avant tout
   await PersistentCacheService.init();
+
+  // Initialiser les notifications locales et charger les préférences de rappel
+  await NotificationService.init();
 
   // Initialiser la version de l'application depuis pubspec.yaml
   await AppUpdateService.initVersion();

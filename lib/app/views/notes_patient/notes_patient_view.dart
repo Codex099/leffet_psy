@@ -17,6 +17,7 @@ class NotesPatientView extends GetView<NotesPatientController> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.scaffold,
+      extendBodyBehindAppBar: true,
       appBar: CreativeAppBar(
         title: 'Notes Cliniques'.tr,
        subtitle: 'Suivi et Évolutions'.tr,
@@ -28,9 +29,11 @@ class NotesPatientView extends GetView<NotesPatientController> {
         ),
         slivers: [
           SliverPadding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 16.0,
-              vertical: 12.0,
+            padding: EdgeInsets.fromLTRB(
+              16.0,
+              MediaQuery.paddingOf(context).top + 84.0,
+              16.0,
+              12.0,
             ),
             sliver: SliverToBoxAdapter(
               child: Column(

@@ -56,6 +56,7 @@ class _DetailTacheViewState extends State<DetailTacheView> {
 
       return Scaffold(
         backgroundColor: AppColors.scaffold,
+        extendBodyBehindAppBar: true,
         appBar: CreativeAppBar(
           title: isNew
               ? 'Nouvelle Tâche'.tr
@@ -87,7 +88,9 @@ class _DetailTacheViewState extends State<DetailTacheView> {
               ),
           ],
         ),
-        body: Obx(() {
+        body: Padding(
+          padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 76.0),
+          child: Obx(() {
           if (controller.status.value == 'loading' &&
               !isNew &&
               controller.titre.value.isEmpty) {
@@ -110,6 +113,7 @@ class _DetailTacheViewState extends State<DetailTacheView> {
           }
           return _buildEditView(context);
         }),
+        ),
       );
     });
   }

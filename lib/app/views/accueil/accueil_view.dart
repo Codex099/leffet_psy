@@ -14,16 +14,24 @@ import '../../widgets/patient_avatar.dart';
 import '../../widgets/state_placeholder.dart';
 import '../../widgets/status_badge.dart';
 import '../../widgets/creative_app_bar.dart';
+import '../../widgets/onboarding_preferences_dialog.dart';
 import '../../services/language_service.dart';
+import '../../services/notification_service.dart';
 
 class AccueilView extends GetView<AccueilController> {
  const AccueilView({super.key});
 
   @override
   Widget build(BuildContext context) {
+    if (!NotificationService.onboardingCompleted.value) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        OnboardingPreferencesDialog.showIfNeeded();
+      });
+    }
     return Scaffold(
       backgroundColor: AppColors.scaffold,
       extendBody: true,
+      extendBodyBehindAppBar: true,
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(76.0),
         child: Obx(() {
@@ -66,20 +74,24 @@ class AccueilView extends GetView<AccueilController> {
         }),
       ),
       bottomNavigationBar: const AppBottomNav(currentIndex: 0),
-      body: SafeArea(
-        bottom: false,
-        child: Obx(() {
-          if (controller.status.value == 'loading') {
-           return Column(
+      body: Obx(() {
+        final topInset = MediaQuery.paddingOf(context).top + 76.0;
+        if (controller.status.value == 'loading') {
+          return Padding(
+            padding: EdgeInsets.only(top: topInset),
+            child: Column(
               children: [
                 _buildHeader(context),
                 const SizedBox(height: 16),
                 Expanded(child: ShimmerListLoader(count: 4)),
               ],
-            );
-          }
-          if (controller.status.value == 'error') {
-           return Column(
+            ),
+          );
+        }
+        if (controller.status.value == 'error') {
+          return Padding(
+            padding: EdgeInsets.only(top: topInset),
+            child: Column(
               children: [
                 _buildHeader(context),
                 Expanded(
@@ -90,14 +102,15 @@ class AccueilView extends GetView<AccueilController> {
                   ),
                 ),
               ],
-            );
-          }
+            ),
+          );
+        }
 
-          return PremiumRefreshIndicator(
-            onRefresh: () => controller.refreshData(),
-            child: ListView(
-              padding: const EdgeInsets.only(top: 0, bottom: 120),
-              children: [
+        return PremiumRefreshIndicator(
+          onRefresh: () => controller.refreshData(),
+          child: ListView(
+            padding: EdgeInsets.only(top: topInset, bottom: 120),
+            children: [
                 // ── Header Hero ──────────────────────────────────────────────
                 _buildHeader(context),
                 const SizedBox(height: 16),
@@ -144,8 +157,7 @@ class AccueilView extends GetView<AccueilController> {
               ],
             ),
           );
-        }),
-      ),
+      }),
     );
   }
 

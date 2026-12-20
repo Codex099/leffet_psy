@@ -21,12 +21,15 @@ class CompteRenduConsultationView
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.scaffold,
+      extendBodyBehindAppBar: true,
       appBar: CreativeAppBar(
         title: 'Compte-Rendu Clinique'.tr,
         subtitle: 'Consultation'.tr,
         showBackButton: true,
       ),
-      body: Obx(() {
+      body: Padding(
+        padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 76.0),
+        child: Obx(() {
         if (controller.status.value == 'loading') {
           return StatePlaceholder.loading(
             message: 'Chargement du compte-rendu...'.tr,
@@ -149,6 +152,7 @@ class CompteRenduConsultationView
           ),
         );
       }),
+      ),
     );
   }
 

@@ -18,12 +18,15 @@ class CompteRenduSeanceView extends GetView<CompteRenduSeanceController> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.scaffold,
+      extendBodyBehindAppBar: true,
       appBar: CreativeAppBar(
         title: 'Compte-rendu Séance'.tr,
        subtitle: 'Bilan Clinique'.tr,
        showBackButton: true,
       ),
-      body: Obx(() {
+      body: Padding(
+        padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 76.0),
+        child: Obx(() {
         if (controller.status.value == 'loading') {
           return const StatePlaceholder(type: StatePlaceholderType.loading);
         }
@@ -184,6 +187,7 @@ class CompteRenduSeanceView extends GetView<CompteRenduSeanceController> {
             ),
           );
         }),
+      ),
     );
   }
 }

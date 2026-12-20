@@ -24,6 +24,7 @@ class SeancesIndividuellesView extends GetView<SeancesIndividuellesController> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.scaffold,
+      extendBodyBehindAppBar: true,
       appBar: CreativeAppBar(
         title: 'Séances Individuelles'.tr,
         subtitle: 'Consultations & Créneaux Récurrents'.tr,
@@ -87,7 +88,9 @@ class SeancesIndividuellesView extends GetView<SeancesIndividuellesController> {
           ),
         ],
       ),
-      body: Column(
+      body: Padding(
+        padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 76.0),
+        child: Column(
         children: [
           // ── Onglets de Navigation (À venir / Historique / Toutes) ──
             Padding(
@@ -191,6 +194,7 @@ class SeancesIndividuellesView extends GetView<SeancesIndividuellesController> {
             ),
           ],
         ),
+      ),
     );
   }
 

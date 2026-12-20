@@ -325,9 +325,8 @@ class GeminiTools {
         ]),
       ];
 
-  /// Outils autorisés aux Employés / Spécialistes (séances et tâches isolées selon leur compte,
-  /// pas de création de patient).
-  static List<Tool> get employeeTools => [
+  /// Outils autorisés aux Psychologues (accès clinique complet sauf création de patient)
+  static List<Tool> get psychologistTools => [
         Tool(functionDeclarations: [
           creerTache,
           creerPlanTherapeutique,
@@ -340,6 +339,76 @@ class GeminiTools {
           ajouterNotePatient,
         ]),
       ];
+
+  /// Outils autorisés aux Employés / Spécialistes non-psychologues
+  /// (séances et tâches isolées selon leur compte, pas de création de patient ni de plan).
+  static List<Tool> get employeeTools => [
+        Tool(functionDeclarations: [
+          creerTache,
+          obtenirPlansTherapeutiques,
+          obtenirCalendrier,
+          obtenirTachesEmployes,
+          obtenirSeances,
+          creerSeance,
+          ajouterNotePatient,
+        ]),
+      ];
+
+  static const Set<String> _adminAllowedToolNames = {
+    'creer_patient',
+    'creer_tache',
+    'creer_plan_therapeutique',
+    'obtenir_plans_therapeutiques',
+    'ajouter_seance_au_plan',
+    'obtenir_calendrier',
+    'obtenir_taches_employes',
+    'obtenir_seances',
+    'creer_seance',
+    'ajouter_note_patient',
+  };
+
+  static const Set<String> _psychologistAllowedToolNames = {
+    'creer_tache',
+    'creer_plan_therapeutique',
+    'obtenir_plans_therapeutiques',
+    'ajouter_seance_au_plan',
+    'obtenir_calendrier',
+    'obtenir_taches_employes',
+    'obtenir_seances',
+    'creer_seance',
+    'ajouter_note_patient',
+  };
+
+  static const Set<String> _employeeAllowedToolNames = {
+    'creer_tache',
+    'obtenir_plans_therapeutiques',
+    'obtenir_calendrier',
+    'obtenir_taches_employes',
+    'obtenir_seances',
+    'creer_seance',
+    'ajouter_note_patient',
+  };
+
+  /// Retourne la liste des outils Gemini déclarés pour un rôle donné.
+  static List<Tool> toolsForRole(String role) {
+    final normalized = role.trim().toLowerCase();
+    if (normalized == 'admin') return adminTools;
+    if (normalized == 'psychologue') return psychologistTools;
+    return employeeTools;
+  }
+
+  /// Retourne l'ensemble des noms d'outils autorisés (allowlist RBAC) pour un rôle.
+  static Set<String> allowedToolNames(String role) {
+    final normalized = role.trim().toLowerCase();
+    if (normalized == 'admin') return _adminAllowedToolNames;
+    if (normalized == 'psychologue') return _psychologistAllowedToolNames;
+    return _employeeAllowedToolNames;
+  }
+
+  /// Vérifie strictement si un outil est autorisé pour le rôle courant.
+  static bool isToolAllowed(String toolName, String role) {
+    return allowedToolNames(role).contains(toolName);
+  }
 
   /// Liste complète
   static List<Tool> get allTools => adminTools;

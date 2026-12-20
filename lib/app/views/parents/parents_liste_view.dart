@@ -21,6 +21,7 @@ class ParentsListeView extends GetView<ParentsListeController> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.scaffold,
+      extendBodyBehindAppBar: true,
       appBar: CreativeAppBar(
         title: 'Annuaire Parents'.tr,
        subtitle: 'Contacts & Tuteurs'.tr,
@@ -45,7 +46,9 @@ class ParentsListeView extends GetView<ParentsListeController> {
           ),
         ],
       ),
-      body: Column(
+      body: Padding(
+        padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 76.0),
+        child: Column(
         children: [
           // iOS Search Bar
           Padding(
@@ -179,6 +182,7 @@ class ParentsListeView extends GetView<ParentsListeController> {
             ),
           ],
         ),
+      ),
     );
   }
 

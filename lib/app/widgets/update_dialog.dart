@@ -170,10 +170,15 @@ class UpdateDialog extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          'Téléchargement en cours...'.tr,
-                          style: AppTextStyles.iosCaption2.copyWith(color: AppColors.textSecondary),
+                        Expanded(
+                          child: Text(
+                            'Téléchargement en cours...'.tr,
+                            style: AppTextStyles.iosCaption2.copyWith(color: AppColors.textSecondary),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
+                        const SizedBox(width: 8),
                         Text(
                           controller.progressText.value,
                           style: AppTextStyles.iosCaption2.copyWith(
@@ -209,8 +214,28 @@ class UpdateDialog extends StatelessWidget {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Bouton Principal : Télécharger & Installer (APK ou Best Asset)
-                    if (bestAsset != null) ...[
+                    // Si déjà téléchargé, proposer directement l'installation
+                    if (controller.downloadedFile.value != null) ...[
+                      ElevatedButton.icon(
+                        onPressed: () => controller.installDownloadedFile(),
+                        icon: const Icon(Icons.install_mobile_rounded, size: 20),
+                        label: Text(
+                          'Installer maintenant'.tr,
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.success,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 13),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                          elevation: 2,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                    ] else if (bestAsset != null) ...[
+                      // Bouton Principal : Télécharger & Installer (APK ou Best Asset)
                       ElevatedButton.icon(
                         onPressed: () => controller.downloadAndInstall(bestAsset),
                         icon: const Icon(Icons.cloud_download_rounded, size: 20),
@@ -219,6 +244,8 @@ class UpdateDialog extends StatelessWidget {
                               ? '${'Télécharger & Installer'.tr} (${bestAsset.formattedSize})'
                               : '${'Télécharger la mise à jour'.tr} (${bestAsset.formattedSize})',
                           style: const TextStyle(fontWeight: FontWeight.bold),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
@@ -232,13 +259,17 @@ class UpdateDialog extends StatelessWidget {
                     ],
 
                     // Bouton ZIP alternatif si disponible
-                    if (zipAsset != null && zipAsset != bestAsset) ...[
+                    if (controller.downloadedFile.value == null &&
+                        zipAsset != null &&
+                        zipAsset != bestAsset) ...[
                       OutlinedButton.icon(
                         onPressed: () => controller.downloadAndInstall(zipAsset),
                         icon: const Icon(Icons.folder_zip_rounded, size: 18),
                         label: Text(
                           '${'Télécharger le fichier ZIP'.tr} (${zipAsset.formattedSize})',
                           style: const TextStyle(fontWeight: FontWeight.w600),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: AppColors.secondary,
@@ -250,27 +281,18 @@ class UpdateDialog extends StatelessWidget {
                       const SizedBox(height: 8),
                     ],
 
-                    // Liens secondaires : Voir sur GitHub / Fermer
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextButton.icon(
-                            onPressed: () => controller.openReleaseInBrowser(release.htmlUrl),
-                            icon: const Icon(Icons.open_in_browser_rounded, size: 16),
-                            label: Text('Voir sur GitHub'.tr),
-                            style: TextButton.styleFrom(
-                              foregroundColor: AppColors.textSecondary,
-                            ),
-                          ),
+                    // Bouton Fermer uniquement (sans "Voir sur GitHub")
+                    Center(
+                      child: TextButton(
+                        onPressed: () {
+                          controller.dismissUpdateForVersion(release.cleanVersion);
+                          Get.back();
+                        },
+                        child: Text(
+                          'Plus tard'.tr,
+                          style: const TextStyle(color: AppColors.textSecondary),
                         ),
-                        TextButton(
-                          onPressed: () => Get.back(),
-                          child: Text(
-                            'Plus tard'.tr,
-                            style: const TextStyle(color: AppColors.textSecondary),
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                   ],
                 );

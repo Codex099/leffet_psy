@@ -20,6 +20,7 @@ class DossierMedicalView extends GetView<DossierMedicalController> {
     return Scaffold(
       backgroundColor: AppColors.scaffold,
       extendBody: true,
+      extendBodyBehindAppBar: true,
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(76.0),
         child: Obx(
@@ -102,6 +103,7 @@ class DossierMedicalView extends GetView<DossierMedicalController> {
 
   Widget _buildReadView(BuildContext context, DossierMedicalModel? d) {
     return SingleChildScrollView(
+      padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 76),
       child: Column(
         children: [
           // Banner Fiche Médicale
@@ -402,6 +404,7 @@ class DossierMedicalView extends GetView<DossierMedicalController> {
 
   Widget _buildEditView(BuildContext context, DossierMedicalModel? d) {
     return SingleChildScrollView(
+      padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 76),
       child: Column(
         children: [
           // Formulaire

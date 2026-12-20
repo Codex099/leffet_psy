@@ -80,7 +80,7 @@ class _GradientAppBar extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 600),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
             child: Container(
               decoration: BoxDecoration(
                 gradient: AppColors.headerGradient,
@@ -99,39 +99,48 @@ class _GradientAppBar extends StatelessWidget {
                 ],
               ),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
                 child: Row(
                   children: [
                     if (showBackButton) _BackButton(isOnDark: true) else ?leading,
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (subtitle != null)
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (subtitle != null)
+                              Text(
+                                RegExp(r'[\u0600-\u06FF]').hasMatch(subtitle!)
+                                    ? subtitle!
+                                    : subtitle!.toUpperCase(),
+                                style: AppTextStyles.iosCaption2.copyWith(
+                                  color: Colors.white.withValues(alpha: 0.78),
+                                  letterSpacing: RegExp(r'[\u0600-\u06FF]').hasMatch(subtitle!)
+                                      ? 0.0
+                                      : 0.9,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 10,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             Text(
-                              subtitle!.toUpperCase(),
-                              style: AppTextStyles.iosCaption2.copyWith(
-                                color: Colors.white.withValues(alpha: 0.78),
-                                letterSpacing: 0.9,
+                              title,
+                              style: AppTextStyles.iosTitle3.copyWith(
+                                color: Colors.white,
                                 fontWeight: FontWeight.w700,
-                                fontSize: 10,
+                                fontSize: 17,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
-                          Text(
-                            title,
-                            style: AppTextStyles.iosTitle3.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 17,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                     ...?actions,
@@ -174,7 +183,7 @@ class _FrostedAppBar extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 600),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
             child: Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(50),
@@ -207,7 +216,7 @@ class _FrostedAppBar extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 14,
-                        vertical: 6,
+                        vertical: 4,
                       ),
                       child: Row(
                         children: [
@@ -218,32 +227,41 @@ class _FrostedAppBar extends StatelessWidget {
                           const SizedBox(width: 8),
                           Expanded(
                             child: subtitle != null
-                                ? Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        subtitle!.toUpperCase(),
-                                        style: AppTextStyles.iosCaption2.copyWith(
-                                          color: AppColors.secondary,
-                                          letterSpacing: 0.9,
-                                          fontWeight: FontWeight.w700,
-                                          fontSize: 10,
+                                ? FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: AlignmentDirectional.centerStart,
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          RegExp(r'[\u0600-\u06FF]').hasMatch(subtitle!)
+                                              ? subtitle!
+                                              : subtitle!.toUpperCase(),
+                                          style: AppTextStyles.iosCaption2.copyWith(
+                                            color: AppColors.secondary,
+                                            letterSpacing: RegExp(r'[\u0600-\u06FF]').hasMatch(subtitle!)
+                                                ? 0.0
+                                                : 0.9,
+                                            fontWeight: FontWeight.w700,
+                                            fontSize: 10,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
                                         ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                      Text(
-                                        title,
-                                        style: AppTextStyles.iosTitle3.copyWith(
-                                          color: AppColors.textPrimary,
-                                          fontWeight: FontWeight.w700,
-                                          fontSize: 17,
+                                        Text(
+                                          title,
+                                          style: AppTextStyles.iosTitle3.copyWith(
+                                            color: AppColors.textPrimary,
+                                            fontWeight: FontWeight.w700,
+                                            fontSize: 17,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
                                         ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ],
+                                      ],
+                                    ),
                                   )
                                 : Text(
                                     title,

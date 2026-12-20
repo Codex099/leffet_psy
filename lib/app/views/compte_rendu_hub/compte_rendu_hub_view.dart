@@ -20,6 +20,7 @@ class CompteRenduHubView extends GetView<CompteRenduHubController> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.scaffold,
+      extendBodyBehindAppBar: true,
       appBar: CreativeAppBar(
         title: 'Comptes-Rendus Cliniques'.tr,
        subtitle: 'Suivi Thérapeutique Spécialiste'.tr,
@@ -31,7 +32,9 @@ class CompteRenduHubView extends GetView<CompteRenduHubController> {
           ),
         ],
       ),
-      body: Column(
+      body: Padding(
+        padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 76.0),
+        child: Column(
         children: [
           // ── Statistiques Rapides (KPIs) ──
           Padding(
@@ -217,6 +220,7 @@ class CompteRenduHubView extends GetView<CompteRenduHubController> {
             ),
           ],
         ),
+      ),
     );
   }
 

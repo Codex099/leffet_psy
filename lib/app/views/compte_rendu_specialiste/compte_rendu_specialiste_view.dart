@@ -22,6 +22,7 @@ class CompteRenduSpecialisteView
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.scaffold,
+      extendBodyBehindAppBar: true,
       appBar: CreativeAppBar(
         title: 'Compte-Rendu Clinique'.tr,
         subtitle: 'Espace Spécialiste'.tr,
@@ -33,7 +34,9 @@ class CompteRenduSpecialisteView
           ),
         ],
       ),
-      body: Obx(() {
+      body: Padding(
+        padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 76.0),
+        child: Obx(() {
         if (controller.status.value == 'loading') {
           return StatePlaceholder.loading(
             message: 'Chargement de la séance...'.tr,
@@ -159,6 +162,7 @@ class CompteRenduSpecialisteView
           ),
         );
       }),
+      ),
     );
   }
 

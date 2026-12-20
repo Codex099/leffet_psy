@@ -19,12 +19,15 @@ class CreationSeanceView extends GetView<CreationSeanceController> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.scaffold,
+      extendBodyBehindAppBar: true,
       appBar: CreativeAppBar(
         title: 'Planifier une séance'.tr,
         subtitle: 'Consultation Clinique'.tr,
         showBackButton: true,
       ),
-      body: Obx(() {
+      body: Padding(
+        padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 76.0),
+        child: Obx(() {
         if (controller.status.value == 'loading' &&
             controller.patients.isEmpty) {
           return StatePlaceholder.loading(
@@ -186,6 +189,7 @@ class CreationSeanceView extends GetView<CreationSeanceController> {
             ),
           );
         }),
+      ),
     );
   }
 

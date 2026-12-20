@@ -57,16 +57,24 @@ class IosSegmentedControl<T> extends StatelessWidget {
                       : null,
                 ),
                 child: Center(
-                  child: Text(
-                    entry.value.tr,
-                    style: isSelected
-                        ? AppTextStyles.iosCallout.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textPrimary,
-                          )
-                        : AppTextStyles.iosFootnote.copyWith(
-                            color: AppColors.textSecondary,
-                          ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        entry.value.tr,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: isSelected
+                            ? AppTextStyles.iosCallout.copyWith(
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.textPrimary,
+                              )
+                            : AppTextStyles.iosFootnote.copyWith(
+                                color: AppColors.textSecondary,
+                              ),
+                      ),
+                    ),
                   ),
                 ),
               ),

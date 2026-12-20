@@ -22,6 +22,7 @@ class CalendrierView extends GetView<CalendrierController> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.scaffold,
+      extendBodyBehindAppBar: true,
       appBar: CreativeAppBar(
         title: 'Calendrier Administratif'.tr,
        subtitle: 'Événements & Réunions'.tr,
@@ -46,7 +47,9 @@ class CalendrierView extends GetView<CalendrierController> {
           ),
         ],
       ),
-      body: Column(
+      body: Padding(
+        padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 76.0),
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Segmented Control (Liste / Calendrier)
@@ -130,6 +133,7 @@ class CalendrierView extends GetView<CalendrierController> {
             ),
           ],
         ),
+      ),
     );
   }
 

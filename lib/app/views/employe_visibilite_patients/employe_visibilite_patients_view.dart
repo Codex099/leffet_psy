@@ -19,6 +19,7 @@ class EmployeVisibilitePatientsView
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.scaffold,
+      extendBodyBehindAppBar: true,
       appBar: CreativeAppBar(
         title: 'Visibilité des patients'.tr,
         subtitle: controller.employee.value != null
@@ -74,7 +75,9 @@ class EmployeVisibilitePatientsView
           }),
         ],
       ),
-      body: Obx(() {
+      body: Padding(
+        padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 76.0),
+        child: Obx(() {
         if (controller.status.value == 'loading') {
           return StatePlaceholder.loading(
             message: 'Chargement des droits de visibilité...'.tr,
@@ -103,6 +106,7 @@ class EmployeVisibilitePatientsView
           ],
         );
       }),
+      ),
       bottomNavigationBar: Obx(() {
         if (controller.status.value != 'success' || !controller.isAdmin.value) {
           return const SizedBox.shrink();

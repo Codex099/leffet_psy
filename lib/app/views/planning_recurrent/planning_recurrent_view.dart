@@ -19,12 +19,15 @@ class PlanningRecurrentView extends GetView<PlanningRecurrentController> {
 
    return Scaffold(
       backgroundColor: AppColors.scaffold,
+      extendBodyBehindAppBar: true,
       appBar: CreativeAppBar(
         title: 'Planning Récurrent'.tr,
        subtitle: 'Créneaux & Périodicité'.tr,
        showBackButton: true,
       ),
-      body: Obx(() {
+      body: Padding(
+        padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 76.0),
+        child: Obx(() {
         if (controller.status.value == 'loading') {
           return const StatePlaceholder(type: StatePlaceholderType.loading);
         }
@@ -580,6 +583,7 @@ class PlanningRecurrentView extends GetView<PlanningRecurrentController> {
             ),
           );
         }),
+      ),
     );
   }
 

@@ -1,9 +1,11 @@
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import '../models/agenda_session_item.dart';
 import '../models/seance_model.dart';
 import '../models/seance_groupe_model.dart';
 import '../services/auth_service.dart';
 import '../services/cache_manager.dart';
+import '../services/notification_service.dart';
 import '../services/seance_service.dart';
 import '../services/seance_groupe_service.dart';
 
@@ -104,6 +106,7 @@ class AgendaController extends GetxController {
       });
 
       allSessions.value = unified;
+      NotificationService.syncAgendaReminders(unified);
       AppCacheManager.set<List<AgendaSessionItem>>(
         _userCacheKey,
         unified,
@@ -131,34 +134,37 @@ class AgendaController extends GetxController {
     return List.generate(7, (i) => sunday.add(Duration(days: i)));
   }
 
+  static String _toIsoDate(DateTime d) =>
+      '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
   /// Séances du jour sélectionné
   List<AgendaSessionItem> get sessionsForSelectedDate {
-    final dateStr = selectedDate.value.toIso8601String().split('T').first;
-   return allSessions.where((s) => s.date == dateStr).toList();
+    final dateStr = _toIsoDate(selectedDate.value);
+    return allSessions.where((s) => s.date == dateStr).toList();
   }
 
   /// Séances pour un jour précis
   List<AgendaSessionItem> sessionsForDate(DateTime d) {
-    final dateStr = d.toIso8601String().split('T').first;
-   return allSessions.where((s) => s.date == dateStr).toList();
+    final dateStr = _toIsoDate(d);
+    return allSessions.where((s) => s.date == dateStr).toList();
   }
 
   /// Indique si un jour contient au moins une séance
   bool hasSessionsOn(DateTime d) {
-    final dateStr = d.toIso8601String().split('T').first;
-   return allSessions.any((s) => s.date == dateStr);
+    final dateStr = _toIsoDate(d);
+    return allSessions.any((s) => s.date == dateStr);
   }
 
   /// Nombre de séances sur un jour
   int countSessionsOn(DateTime d) {
-    final dateStr = d.toIso8601String().split('T').first;
-   return allSessions.where((s) => s.date == dateStr).length;
+    final dateStr = _toIsoDate(d);
+    return allSessions.where((s) => s.date == dateStr).length;
   }
 
   /// Séances de toute la semaine courante
   List<AgendaSessionItem> get sessionsForCurrentWeek {
-    final weekStrs = currentWeekDays.map((d) => d.toIso8601String().split('T').first).toSet();
-   return allSessions.where((s) => weekStrs.contains(s.date)).toList();
+    final weekStrs = currentWeekDays.map(_toIsoDate).toSet();
+    return allSessions.where((s) => weekStrs.contains(s.date)).toList();
   }
 
   void selectDate(DateTime date) {
@@ -195,32 +201,42 @@ class AgendaController extends GetxController {
     return s.year == now.year && s.month == now.month && s.day == now.day;
   }
 
+  String get _localeCode {
+    final code = Get.locale?.languageCode ?? 'fr';
+    return code == 'ar' ? 'ar' : 'fr_FR';
+  }
+
   String get monthYearTitle {
-    final d = selectedDate.value;
-    final mois = [
-      'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
-     'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'
-   ];
-    return '${mois[d.month - 1]} ${d.year}';
- }
+    final formatted = DateFormat('MMMM yyyy', _localeCode).format(selectedDate.value);
+    if (_localeCode == 'ar') return formatted;
+    return formatted.isNotEmpty
+        ? '${formatted[0].toUpperCase()}${formatted.substring(1)}'
+        : formatted;
+  }
 
   String get formattedSelectedDate {
-    final d = selectedDate.value;
-    final jours = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
-   final mois = [
-      'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
-     'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'
-   ];
-    return '${jours[d.weekday - 1]} ${d.day} ${mois[d.month - 1]}';
- }
+    final formatted = DateFormat('EEEE d MMMM', _localeCode).format(selectedDate.value);
+    if (_localeCode == 'ar') return formatted;
+    return formatted.isNotEmpty
+        ? '${formatted[0].toUpperCase()}${formatted.substring(1)}'
+        : formatted;
+  }
 
   String formatDayDate(DateTime d) {
-    final jours = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
-   final mois = [
-      'janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin',
-     'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'
-   ];
-    return '${jours[d.weekday - 1]} ${d.day} ${mois[d.month - 1]}';
+    final formatted = DateFormat('EEEE d MMM', _localeCode).format(d);
+    if (_localeCode == 'ar') return formatted;
+    return formatted.isNotEmpty
+        ? '${formatted[0].toUpperCase()}${formatted.substring(1)}'
+        : formatted;
+  }
+
+  String formatShortWeekday(DateTime d) {
+    if (_localeCode == 'ar') {
+      const arDays = ['إثن', 'ثلا', 'أرب', 'خمي', 'جمع', 'سبت', 'أحد'];
+      return arDays[d.weekday - 1];
+    }
+    const frDays = ['LUN', 'MAR', 'MER', 'JEU', 'VEN', 'SAM', 'DIM'];
+    return frDays[d.weekday - 1];
   }
 
   String get formattedDate => formattedSelectedDate;

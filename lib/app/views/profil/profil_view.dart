@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:get/get.dart';
 import '../../services/language_service.dart';
+import '../../services/notification_service.dart';
 import '../../controllers/profil_controller.dart';
 import '../../controllers/update_controller.dart';
 import '../../routes/app_routes.dart';
@@ -24,6 +25,7 @@ class ProfilView extends GetView<ProfilController> {
     return Scaffold(
       backgroundColor: AppColors.scaffold,
       extendBody: true,
+      extendBodyBehindAppBar: true,
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(76.0),
         child: Obx(
@@ -63,7 +65,12 @@ class ProfilView extends GetView<ProfilController> {
             // ─── Profile Centered Card Header ────────────────────────────────
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  MediaQuery.paddingOf(context).top + 82,
+                  16,
+                  16,
+                ),
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
                   decoration: BoxDecoration(
@@ -280,12 +287,48 @@ class ProfilView extends GetView<ProfilController> {
                       AppColors.primary.withValues(alpha: 0.1),
                     ),
                     title: 'Notifications push'.tr,
-                   trailing: Switch.adaptive(
-                      value: true,
-                      activeTrackColor: AppColors.iosGreen,
-                      onChanged: (_) {},
+                    trailing: Obx(
+                      () => Switch.adaptive(
+                        value: NotificationService.notificationsEnabled.value,
+                        activeTrackColor: AppColors.iosGreen,
+                        onChanged: (val) async {
+                          HapticFeedback.selectionClick();
+                          final ok = await NotificationService.setEnabled(val);
+                          if (val && !ok) {
+                            Get.snackbar(
+                              'Autorisation requise'.tr,
+                              'Activez les notifications dans les paramètres du téléphone.'.tr,
+                              snackPosition: SnackPosition.BOTTOM,
+                              duration: const Duration(seconds: 5),
+                              mainButton: TextButton(
+                                onPressed: () => NotificationService.openSystemSettings(),
+                                child: Text('Paramètres'.tr),
+                              ),
+                            );
+                          }
+                        },
+                      ),
                     ),
                   ),
+                  Obx(() {
+                    final enabled = NotificationService.notificationsEnabled.value;
+                    final mode = NotificationService.reminderMode.value;
+                    return IosCardTile(
+                      leading: _tintedIconCircle(
+                        Icons.alarm_rounded,
+                        enabled ? const Color(0xFF0A5C8F) : AppColors.textTertiary,
+                        enabled
+                            ? AppColors.primary.withValues(alpha: 0.1)
+                            : AppColors.iosSystemGray5,
+                      ),
+                      title: 'Rappels de séances (Agenda)'.tr,
+                      subtitle: enabled
+                          ? NotificationService.reminderModeLabel(mode)
+                          : 'Désactivé'.tr,
+                      showChevron: true,
+                      onTap: () => _showReminderModeSheet(context),
+                    );
+                  }),
                   IosCardTile(
                     leading: _tintedIconCircle(
                       Icons.language_rounded,
@@ -336,7 +379,7 @@ class ProfilView extends GetView<ProfilController> {
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Text(
-                                'v${updateCtrl.latestRelease.value?.cleanVersion ?? "nouvelle"} dispo',
+                                'v${updateCtrl.latestRelease.value?.cleanVersion ?? "nouvelle".tr} ${'dispo'.tr}',
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 10,
@@ -780,6 +823,168 @@ class ProfilView extends GetView<ProfilController> {
           ),
         );
       },
+    );
+  }
+
+  void _showReminderModeSheet(BuildContext context) {
+    HapticFeedback.selectionClick();
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => Container(
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+          boxShadow: AppColors.softShadow,
+        ),
+        padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
+        child: SafeArea(
+          top: false,
+          child: Obx(() {
+            final enabled = NotificationService.notificationsEnabled.value;
+            final currentMode = NotificationService.reminderMode.value;
+            final selected = enabled ? currentMode : 'off';
+
+            Widget buildOption({
+              required String value,
+              required String title,
+              required String subtitle,
+              required IconData icon,
+            }) {
+              final isSelected = selected == value;
+              return GestureDetector(
+                onTap: () async {
+                  HapticFeedback.selectionClick();
+                  if (value == 'off') {
+                    await NotificationService.setEnabled(false);
+                  } else {
+                    final ok = await NotificationService.setEnabled(true);
+                    if (ok) {
+                      await NotificationService.setReminderMode(value);
+                    } else {
+                      Get.snackbar(
+                        'Autorisation requise'.tr,
+                        'Activez les notifications dans les paramètres du téléphone.'.tr,
+                        snackPosition: SnackPosition.BOTTOM,
+                        duration: const Duration(seconds: 5),
+                        mainButton: TextButton(
+                          onPressed: () => NotificationService.openSystemSettings(),
+                          child: Text('Paramètres'.tr),
+                        ),
+                      );
+                    }
+                  }
+                  if (ctx.mounted) Navigator.pop(ctx);
+                },
+                child: Container(
+                  margin: const EdgeInsets.only(bottom: 10),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: isSelected
+                        ? AppColors.primary.withValues(alpha: 0.08)
+                        : AppColors.fieldBackground,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: isSelected ? AppColors.primary : AppColors.borderLight,
+                      width: isSelected ? 1.4 : 0.8,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        icon,
+                        size: 20,
+                        color: isSelected ? AppColors.primary : AppColors.textSecondary,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              title,
+                              style: AppTextStyles.iosSubhead.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: isSelected
+                                    ? AppColors.primary
+                                    : AppColors.textPrimary,
+                              ),
+                            ),
+                            Text(
+                              subtitle,
+                              style: AppTextStyles.iosCaption2.copyWith(
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(
+                        isSelected
+                            ? Icons.check_circle_rounded
+                            : Icons.radio_button_unchecked_rounded,
+                        size: 20,
+                        color: isSelected ? AppColors.primary : AppColors.textTertiary,
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppColors.border,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Rappels de séances (Agenda)'.tr,
+                  style: AppTextStyles.iosTitle3.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textPrimary,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 16),
+                buildOption(
+                  value: ReminderModes.both,
+                  title: '24h et 1h avant'.tr,
+                  subtitle: 'Rappel la veille et 1h avant la séance'.tr,
+                  icon: Icons.notifications_active_rounded,
+                ),
+                buildOption(
+                  value: ReminderModes.before24h,
+                  title: '24h avant uniquement'.tr,
+                  subtitle: 'Un rappel la veille de la séance'.tr,
+                  icon: Icons.event_available_rounded,
+                ),
+                buildOption(
+                  value: ReminderModes.before1h,
+                  title: '1h avant uniquement'.tr,
+                  subtitle: 'Un rappel juste avant la séance'.tr,
+                  icon: Icons.schedule_rounded,
+                ),
+                buildOption(
+                  value: 'off',
+                  title: 'Désactiver les rappels'.tr,
+                  subtitle: 'Aucune notification planifiée'.tr,
+                  icon: Icons.notifications_off_outlined,
+                ),
+              ],
+            );
+          }),
+        ),
+      ),
     );
   }
 }

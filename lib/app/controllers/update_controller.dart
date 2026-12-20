@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../models/app_release_model.dart';
 import '../services/app_update_service.dart';
 import '../theme/app_colors.dart';
@@ -22,6 +23,8 @@ class UpdateController extends GetxController {
   final RxString currentVersion = AppUpdateService.currentAppVersion.obs;
   final RxString currentBuildNumber = AppUpdateService.currentBuildNumber.obs;
 
+  static const String _keyDismissedVersion = 'dismissed_update_version';
+
   CancelToken? _cancelToken;
 
   @override
@@ -30,14 +33,20 @@ class UpdateController extends GetxController {
     _loadPackageInfoAndCheck();
   }
 
-  Future<void> _loadPackageInfoAndCheck() async {
+  Future<void> _refreshInstalledVersion() async {
     try {
       final info = await PackageInfo.fromPlatform();
-      currentVersion.value = info.version;
-      currentBuildNumber.value = info.buildNumber;
-      AppUpdateService.currentAppVersion = info.version;
-      AppUpdateService.currentBuildNumber = info.buildNumber;
+      if (info.version.isNotEmpty) {
+        currentVersion.value = info.version;
+        currentBuildNumber.value = info.buildNumber;
+        AppUpdateService.currentAppVersion = info.version;
+        AppUpdateService.currentBuildNumber = info.buildNumber;
+      }
     } catch (_) {}
+  }
+
+  Future<void> _loadPackageInfoAndCheck() async {
+    await _refreshInstalledVersion();
 
     // Vérification silencieuse différée de 3 secondes pour ne pas ralentir le démarrage
     Future.delayed(const Duration(seconds: 3), () {
@@ -45,10 +54,21 @@ class UpdateController extends GetxController {
     });
   }
 
+  /// Mémorise que l'utilisateur a choisi "Plus tard" pour cette version.
+  Future<void> dismissUpdateForVersion(String version) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_keyDismissedVersion, version.trim());
+    } catch (_) {}
+  }
+
   /// Vérifie la présence d'une mise à jour
   Future<void> checkForUpdate({bool silent = false}) async {
     if (isChecking.value) return;
     isChecking.value = true;
+
+    // Toujours lire la vraie version installée avant de comparer
+    await _refreshInstalledVersion();
 
     if (!silent) {
       Get.snackbar(
@@ -74,6 +94,15 @@ class UpdateController extends GetxController {
         updateAvailable.value = isNewer;
 
         if (isNewer) {
+          if (silent) {
+            try {
+              final prefs = await SharedPreferences.getInstance();
+              final dismissed = prefs.getString(_keyDismissedVersion);
+              if (dismissed == release.cleanVersion) {
+                return;
+              }
+            } catch (_) {}
+          }
           showUpdateDialog(release);
         } else if (!silent) {
           Get.snackbar(
@@ -108,8 +137,9 @@ class UpdateController extends GetxController {
     }
   }
 
-  /// Affiche la boîte de dialogue de mise à jour
+  /// Affiche la boîte de dialogue de mise à jour (avec double vérification de version)
   void showUpdateDialog(AppReleaseModel release) {
+    if (!release.isNewerThan(currentVersion.value)) return;
     if (Get.isDialogOpen == true) return;
     Get.dialog(
       UpdateDialog(release: release),
@@ -121,6 +151,7 @@ class UpdateController extends GetxController {
   Future<void> downloadAndInstall(ReleaseAssetModel asset) async {
     if (isDownloading.value) return;
 
+    downloadedFile.value = null;
     isDownloading.value = true;
     downloadProgress.value = 0.0;
     progressText.value = '0%';
@@ -177,6 +208,24 @@ class UpdateController extends GetxController {
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.white,
         colorText: AppColors.error,
+      );
+    }
+  }
+
+  Future<void> installDownloadedFile() async {
+    final file = downloadedFile.value;
+    if (file == null || !await file.exists()) return;
+    final opened = await _updateService.installUpdate(file);
+    if (!opened) {
+      Get.snackbar(
+        'Mise à jour prête à installer'.tr,
+        '${'Fichier téléchargé :'.tr} ${file.path}',
+        snackPosition: SnackPosition.BOTTOM,
+        duration: const Duration(seconds: 5),
+        mainButton: TextButton(
+          onPressed: () => _updateService.installUpdate(file),
+          child: Text('Installer maintenant'.tr),
+        ),
       );
     }
   }

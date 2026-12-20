@@ -16,12 +16,15 @@ class HistoriqueSeancesPatientView
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.scaffold,
+      extendBodyBehindAppBar: true,
       appBar: CreativeAppBar(
         title: 'Historique des Séances'.tr,
        subtitle: 'Consultations & Bilans'.tr,
        showBackButton: true,
       ),
-      body: Column(
+      body: Padding(
+        padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 76.0),
+        child: Column(
         children: [
           // Filter tabs
           Container(
@@ -110,6 +113,7 @@ class HistoriqueSeancesPatientView
             ),
           ],
         ),
+      ),
     );
   }
 

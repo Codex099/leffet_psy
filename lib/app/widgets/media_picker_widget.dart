@@ -230,9 +230,14 @@ class _MediaPickerWidgetState extends State<MediaPickerWidget> {
                     ? null
                     : () => _pickAndUpload(MediaPickerSourceType.cameraPhoto),
                 icon: const Icon(Icons.camera_alt_rounded, size: 18),
-                label: Text(
-                  'Photo'.tr,
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                label: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    'Photo'.tr,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                  ),
                 ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
@@ -255,9 +260,14 @@ class _MediaPickerWidgetState extends State<MediaPickerWidget> {
                       ? null
                       : () => _pickAndUpload(MediaPickerSourceType.cameraVideo),
                   icon: const Icon(Icons.videocam_rounded, size: 18),
-                  label: Text(
-                    'Vidéo'.tr,
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                  label: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      'Vidéo'.tr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                    ),
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF0F766E),
@@ -278,9 +288,14 @@ class _MediaPickerWidgetState extends State<MediaPickerWidget> {
               child: ElevatedButton.icon(
                 onPressed: _isUploading ? null : _showGallerySelectionModal,
                 icon: const Icon(Icons.photo_library_rounded, size: 18),
-                label: Text(
-                  'Galerie'.tr,
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                label: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    'Galerie'.tr,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                  ),
                 ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.secondaryLight,
@@ -315,13 +330,17 @@ class _MediaPickerWidgetState extends State<MediaPickerWidget> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      _uploadStatusText.isNotEmpty
-                          ? _uploadStatusText
-                          : 'Téléversement en cours...'.tr,
-                      style: AppTextStyles.bodySmall.copyWith(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.w600,
+                    Expanded(
+                      child: Text(
+                        _uploadStatusText.isNotEmpty
+                            ? _uploadStatusText
+                            : 'Téléversement en cours...'.tr,
+                        style: AppTextStyles.bodySmall.copyWith(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     if (_uploadProgress > 0)

@@ -14,12 +14,15 @@ class StatutHistoriqueView extends GetView<StatutHistoriqueController> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.scaffold,
+      extendBodyBehindAppBar: true,
       appBar: CreativeAppBar(
         title: 'Historique des Statuts'.tr,
        subtitle: 'Suivi Clinique & Réactivations'.tr,
        showBackButton: true,
       ),
       body: Padding(
+        padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 76.0),
+        child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -119,6 +122,7 @@ class StatutHistoriqueView extends GetView<StatutHistoriqueController> {
             ],
           ),
         ),
+      ),
     );
   }
 }

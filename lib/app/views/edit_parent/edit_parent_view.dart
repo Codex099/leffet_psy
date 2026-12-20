@@ -18,12 +18,15 @@ class EditParentView extends GetView<EditParentController> {
 
     return Scaffold(
       backgroundColor: AppColors.scaffold,
+      extendBodyBehindAppBar: true,
       appBar: CreativeAppBar(
         title: isEditMode ? 'Modifier le Parent' : 'Nouveau Parent / Tuteur',
        subtitle: 'Tuteur Légal & Famille'.tr,
        showBackButton: true,
       ),
-      body: Obx(() {
+      body: Padding(
+        padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 76.0),
+        child: Obx(() {
           if (controller.status.value == 'loading' && isEditMode) {
            return const Center(child: CircularProgressIndicator());
           }
@@ -225,6 +228,7 @@ class EditParentView extends GetView<EditParentController> {
             ),
           );
         }),
+      ),
     );
   }
 }

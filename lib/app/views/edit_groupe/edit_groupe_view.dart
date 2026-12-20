@@ -49,13 +49,19 @@ class _EditGroupeViewState extends State<EditGroupeView> {
 
     return Scaffold(
       backgroundColor: AppColors.scaffold,
+      extendBodyBehindAppBar: true,
       appBar: CreativeAppBar(
         title: isEditMode ? 'Modifier le Groupe'.tr : 'Nouveau Groupe'.tr,
        subtitle: 'Atelier Thérapeutique'.tr,
        showBackButton: true,
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+        padding: EdgeInsets.fromLTRB(
+          16.0,
+          MediaQuery.paddingOf(context).top + 84.0,
+          16.0,
+          12.0,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

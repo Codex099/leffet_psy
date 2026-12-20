@@ -21,6 +21,7 @@ class AssistantIaView extends GetView<AssistantIaController> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.scaffold,
+      extendBodyBehindAppBar: true,
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(76),
         child: CreativeAppBar(
@@ -79,7 +80,9 @@ class AssistantIaView extends GetView<AssistantIaController> {
           ],
         ),
       ),
-      body: Column(
+      body: Padding(
+        padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 76.0),
+        child: Column(
         children: [
           // Contexte patient actif ou sélecteur
           _PatientContextHeader(controller: controller),
@@ -98,6 +101,7 @@ class AssistantIaView extends GetView<AssistantIaController> {
           ),
           _InputBar(controller: controller),
         ],
+      ),
       ),
     );
   }

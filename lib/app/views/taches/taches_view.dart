@@ -19,6 +19,7 @@ class TachesView extends GetView<TachesController> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.scaffold,
+      extendBodyBehindAppBar: true,
       appBar: CreativeAppBar(
         title: 'Tâches & Actions'.tr,
         subtitle: 'Suivi Clinique'.tr,
@@ -46,7 +47,9 @@ class TachesView extends GetView<TachesController> {
           ),
         ],
       ),
-      body: Column(
+      body: Padding(
+        padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 76.0),
+        child: Column(
         children: [
           // ── Filter Segmented Control (Affiché uniquement si admin ou autorisé à assigner) ──
           Obx(() {
@@ -126,6 +129,7 @@ class TachesView extends GetView<TachesController> {
             }),
           ),
         ],
+      ),
       ),
     );
   }

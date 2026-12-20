@@ -21,6 +21,7 @@ class EmployesListeView extends GetView<EmployesListeController> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.scaffold,
+      extendBodyBehindAppBar: true,
       appBar: CreativeAppBar(
         title: 'Équipe & Praticiens'.tr,
         subtitle: 'Gestion des Droits (Admin)'.tr,
@@ -48,7 +49,9 @@ class EmployesListeView extends GetView<EmployesListeController> {
           ),
         ],
       ),
-      body: Column(
+      body: Padding(
+        padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 76.0),
+        child: Column(
         children: [
           // ── iOS Search Bar ──
           Padding(
@@ -302,6 +305,7 @@ class EmployesListeView extends GetView<EmployesListeController> {
             }),
           ),
         ],
+      ),
       ),
     );
   }

@@ -21,6 +21,7 @@ class GroupeDetailView extends GetView<GroupeDetailController> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.scaffold,
+      extendBodyBehindAppBar: true,
       appBar: CreativeAppBar(
         title: 'Détail du Groupe'.tr,
        subtitle: 'Atelier Clinique Collectif'.tr,
@@ -56,7 +57,9 @@ class GroupeDetailView extends GetView<GroupeDetailController> {
           }),
         ],
       ),
-      body: Obx(() {
+      body: Padding(
+        padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 76.0),
+        child: Obx(() {
         if (controller.status.value == 'loading') {
          return const StatePlaceholder(type: StatePlaceholderType.loading);
         }
@@ -274,6 +277,7 @@ class GroupeDetailView extends GetView<GroupeDetailController> {
           ),
         );
       }),
+      ),
     );
   }
 

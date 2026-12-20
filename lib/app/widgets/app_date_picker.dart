@@ -178,11 +178,16 @@ class AppDatePicker {
                             ),
                           ),
                         ),
-                        Text(
-                          title ?? (isArabic ? 'اختيار التاريخ' : 'Sélectionner la date'.tr),
-                          style: AppTextStyles.iosHeadline.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
+                        Expanded(
+                          child: Text(
+                            title ?? (isArabic ? 'اختيار التاريخ' : 'Sélectionner la date'.tr),
+                            style: AppTextStyles.iosHeadline.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textPrimary,
+                            ),
+                            textAlign: TextAlign.center,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                         ElevatedButton(

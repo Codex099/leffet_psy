@@ -9,6 +9,7 @@ import '../models/seance_model.dart';
 import '../models/seance_groupe_model.dart';
 import '../services/auth_service.dart';
 import '../services/cache_manager.dart';
+import '../services/notification_service.dart';
 import '../services/persistent_cache_service.dart';
 import '../services/seance_service.dart';
 import '../services/seance_groupe_service.dart';
@@ -212,6 +213,7 @@ class AccueilController extends GetxController {
       }
 
       prochainesSeances.value = todaySessions;
+      NotificationService.syncAgendaReminders(todaySessions);
       seancesPrevuesCount.value = todaySessions.length;
       totalPatients.value = patientCount;
       alertesCount.value = 0;

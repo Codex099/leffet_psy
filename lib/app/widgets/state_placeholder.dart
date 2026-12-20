@@ -164,26 +164,33 @@ class StatePlaceholder extends StatelessWidget {
                         child: InkWell(
                           onTap: onAction,
                           borderRadius: BorderRadius.circular(23),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                isError
-                                    ? Icons.refresh_rounded
-                                    : Icons.add_rounded,
-                                size: 18,
-                                color: Colors.white,
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                actionLabel!.tr,
-                                style: AppTextStyles.iosHeadline.copyWith(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  isError
+                                      ? Icons.refresh_rounded
+                                      : Icons.add_rounded,
+                                  size: 18,
                                   color: Colors.white,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 15,
                                 ),
-                              ),
-                            ],
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: Text(
+                                    actionLabel!.tr,
+                                    style: AppTextStyles.iosHeadline.copyWith(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 15,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),

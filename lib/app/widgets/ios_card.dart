@@ -56,10 +56,14 @@ class IosCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          title!.toUpperCase(),
+                          RegExp(r'[\u0600-\u06FF]').hasMatch(title!)
+                              ? title!
+                              : title!.toUpperCase(),
                           style: AppTextStyles.iosCaption2.copyWith(
                             color: AppColors.textTertiary,
-                            letterSpacing: 1.0,
+                            letterSpacing: RegExp(r'[\u0600-\u06FF]').hasMatch(title!)
+                                ? 0.0
+                                : 1.0,
                             fontWeight: FontWeight.w700,
                           ),
                         ),

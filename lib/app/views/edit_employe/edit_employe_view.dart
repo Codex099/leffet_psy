@@ -70,12 +70,15 @@ class _EditEmployeViewState extends State<EditEmployeView> {
 
     return Scaffold(
       backgroundColor: AppColors.scaffold,
+      extendBodyBehindAppBar: true,
       appBar: CreativeAppBar(
         title: isEditMode ? 'Modifier l\'employé'.tr : 'Nouvel employé'.tr,
        subtitle: 'Équipe Clinique'.tr,
        showBackButton: true,
       ),
-      body: Obx(() {
+      body: Padding(
+        padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 76.0),
+        child: Obx(() {
           if (controller.status.value == 'loading' &&
              isEditMode &&
               controller.nom.value.isEmpty) {
@@ -117,6 +120,7 @@ class _EditEmployeViewState extends State<EditEmployeView> {
                     onValueChanged: (r) => controller.role.value = r,
                   ),
                 ),
+                Obx(() => _buildRoleRestrictionsBox(controller.role.value)),
                 const SizedBox(height: 12),
 
                 // ── Informations personnelles ──
@@ -359,6 +363,113 @@ class _EditEmployeViewState extends State<EditEmployeView> {
             ),
           );
         }),
+      ),
+    );
+  }
+
+  Widget _buildRoleRestrictionsBox(String role) {
+    final normalized = role.toLowerCase();
+    final isAdminRole = normalized == 'admin';
+
+    final List<String> restrictions;
+    if (isAdminRole) {
+      restrictions = [
+        'Accès complet à tous les dossiers, employés et paramètres du cabinet.'.tr,
+        'Suppression directe via l\'Assistant IA bloquée par sécurité.'.tr,
+      ];
+    } else if (normalized == 'psychologue') {
+      restrictions = [
+        'Créer ou supprimer des dossiers patients'.tr,
+        'Gérer les comptes employés ou les droits d\'accès'.tr,
+        'Consulter les dossiers patients non assignés'.tr,
+        'Voir les séances des autres praticiens'.tr,
+      ];
+    } else {
+      restrictions = [
+        'Créer ou supprimer des dossiers patients'.tr,
+        'Gérer les comptes employés ou les droits d\'accès'.tr,
+        'Créer ou modifier des plans thérapeutiques'.tr,
+        'Changer le statut actif/inactif d\'un patient'.tr,
+        'Consulter les dossiers patients non assignés'.tr,
+        'Voir les séances des autres praticiens'.tr,
+      ];
+    }
+
+    final accentColor = isAdminRole ? AppColors.success : AppColors.error;
+    final bgColor = isAdminRole
+        ? AppColors.success.withValues(alpha: 0.08)
+        : AppColors.error.withValues(alpha: 0.06);
+
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: accentColor.withValues(alpha: 0.25),
+          width: 0.9,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                isAdminRole
+                    ? Icons.verified_user_rounded
+                    : Icons.block_rounded,
+                size: 16,
+                color: accentColor,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  isAdminRole
+                      ? 'Droits administrateur'.tr
+                      : 'Actions non autorisées pour ce rôle'.tr,
+                  style: AppTextStyles.iosCaption1.copyWith(
+                    color: accentColor,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          ...restrictions.map(
+            (item) => Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 3),
+                    child: Icon(
+                      isAdminRole
+                          ? Icons.check_rounded
+                          : Icons.close_rounded,
+                      size: 13,
+                      color: accentColor,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      item,
+                      style: AppTextStyles.iosFootnote.copyWith(
+                        color: AppColors.textPrimary,
+                        height: 1.35,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -20,6 +20,7 @@ class EditPatientView extends GetView<EditPatientController> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.scaffold,
+      extendBodyBehindAppBar: true,
       appBar: CreativeAppBar(
         title: controller.patientId == null
             ? 'Nouveau Patient'.tr
@@ -52,7 +53,9 @@ class EditPatientView extends GetView<EditPatientController> {
           const SizedBox(width: 8),
         ],
       ),
-      body: Column(
+      body: Padding(
+        padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 76.0),
+        child: Column(
         children: [
           const SizedBox(height: 8),
 
@@ -147,6 +150,7 @@ class EditPatientView extends GetView<EditPatientController> {
             ),
           ],
         ),
+      ),
     );
   }
 

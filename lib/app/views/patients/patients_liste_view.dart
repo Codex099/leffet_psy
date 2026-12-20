@@ -23,6 +23,7 @@ class PatientsListeView extends GetView<PatientsListeController> {
     return Scaffold(
       backgroundColor: AppColors.scaffold,
       extendBody: true,
+      extendBodyBehindAppBar: true,
       appBar: CreativeAppBar(
         title: 'Dossiers Patients'.tr,
         subtitle: controller.isAdmin.value
@@ -92,6 +93,7 @@ class PatientsListeView extends GetView<PatientsListeController> {
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
       body: RefreshIndicator(
         onRefresh: () async => controller.loadPatients(),
+        edgeOffset: MediaQuery.paddingOf(context).top + 76,
         color: AppColors.primary,
         backgroundColor: Colors.white,
         strokeWidth: 2.5,
@@ -100,7 +102,12 @@ class PatientsListeView extends GetView<PatientsListeController> {
             // ── Search Bar Premium ─────────────────────────────────────────
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  MediaQuery.paddingOf(context).top + 82,
+                  16,
+                  0,
+                ),
                 child: Container(
                   height: 48,
                   decoration: BoxDecoration(

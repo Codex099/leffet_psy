@@ -19,8 +19,16 @@ class SectionHeader extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(title, style: AppTextStyles.sectionTitle),
-        if (actionLabel != null && onActionTap != null)
+        Expanded(
+          child: Text(
+            title,
+            style: AppTextStyles.sectionTitle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        if (actionLabel != null && onActionTap != null) ...[
+          const SizedBox(width: 8),
           GestureDetector(
             onTap: onActionTap,
             child: Text(
@@ -31,6 +39,7 @@ class SectionHeader extends StatelessWidget {
               ),
             ),
           ),
+        ],
       ],
     );
   }

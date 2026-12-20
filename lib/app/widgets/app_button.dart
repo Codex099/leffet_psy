@@ -97,6 +97,7 @@ class _AppButtonState extends State<AppButton>
         child: Container(
           width: widget.width ?? double.infinity,
           height: widget.height,
+          padding: widget.padding ?? const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
             gradient: isDisabled ? null : _gradient,
             color: isDisabled
@@ -136,12 +137,16 @@ class _AppButtonState extends State<AppButton>
                         ),
                         const SizedBox(width: 8),
                       ],
-                      Text(
-                        widget.label,
-                        style: AppTextStyles.buttonPrimary.copyWith(
-                          color: isDisabled ? AppColors.textTertiary : _fgColor,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.3,
+                      Flexible(
+                        child: Text(
+                          widget.label,
+                          style: AppTextStyles.buttonPrimary.copyWith(
+                            color: isDisabled ? AppColors.textTertiary : _fgColor,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.3,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ],
@@ -184,11 +189,15 @@ class AppTextButton extends StatelessWidget {
               Icon(icon, size: 18, color: c),
               const SizedBox(width: 6),
             ],
-            Text(
-              label,
-              style: AppTextStyles.iosHeadline.copyWith(
-                color: c,
-                fontWeight: FontWeight.w600,
+            Flexible(
+              child: Text(
+                label,
+                style: AppTextStyles.iosHeadline.copyWith(
+                  color: c,
+                  fontWeight: FontWeight.w600,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],

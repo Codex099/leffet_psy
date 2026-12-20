@@ -23,6 +23,7 @@ class PatientInfoView extends GetView<PatientInfoController> {
     return Scaffold(
       backgroundColor: AppColors.scaffold,
       extendBody: true,
+      extendBodyBehindAppBar: true,
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(76.0),
         child: Obx(
@@ -108,10 +109,14 @@ class PatientInfoView extends GetView<PatientInfoController> {
         return RefreshIndicator(
           color: AppColors.primary,
           backgroundColor: AppColors.surface,
+          edgeOffset: MediaQuery.paddingOf(context).top + 76,
           onRefresh: () => controller.loadPatientInfo(forceRefresh: true),
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.only(bottom: 120),
+            padding: EdgeInsets.only(
+              top: MediaQuery.paddingOf(context).top + 76,
+              bottom: 120,
+            ),
             child: Column(
               children: [
               // Hero Zen Wave Header (#064973 -> #75AABF)

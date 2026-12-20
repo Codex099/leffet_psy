@@ -18,6 +18,7 @@ class GroupesListeView extends GetView<GroupesListeController> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.scaffold,
+      extendBodyBehindAppBar: true,
       appBar: CreativeAppBar(
         title: 'Groupes Thérapeutiques'.tr,
        subtitle: 'Ateliers & Séances'.tr,
@@ -45,7 +46,9 @@ class GroupesListeView extends GetView<GroupesListeController> {
           }),
         ],
       ),
-      body: Column(
+      body: Padding(
+        padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 76.0),
+        child: Column(
         children: [
           // ── Search Bar ──
           Padding(
@@ -122,6 +125,7 @@ class GroupesListeView extends GetView<GroupesListeController> {
             ),
           ],
         ),
+      ),
     );
   }
 

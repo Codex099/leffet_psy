@@ -7,6 +7,7 @@ import '../../services/language_service.dart';
 import '../../controllers/auth_controller.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
+import '../../widgets/onboarding_preferences_dialog.dart';
 
 /// Page de connexion épurée, moderne et en français.
 /// Inspirée fidèlement de la maquette avec le logo centré et un style "pill".
@@ -43,6 +44,9 @@ class _LoginViewState extends State<LoginView> {
       _isPasswordFocused.value = _passwordFocus.hasFocus;
     });
     _loadSavedCredentials();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      OnboardingPreferencesDialog.showIfNeeded();
+    });
   }
 
   Future<void> _loadSavedCredentials() async {
