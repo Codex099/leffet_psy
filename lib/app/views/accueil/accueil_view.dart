@@ -52,30 +52,21 @@ class AccueilView extends GetView<AccueilController> {
                     shape: BoxShape.circle,
                     boxShadow: AppColors.softShadow,
                   ),
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 220),
-                    transitionBuilder: (child, anim) => ScaleTransition(
-                      scale: anim,
-                      child: child,
-                    ),
-                    child: isRefreshing
-                        ? const SizedBox(
-                            key: ValueKey('refreshing'),
-                            width: 19,
-                            height: 19,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              valueColor:
-                                  AlwaysStoppedAnimation<Color>(Colors.white),
-                            ),
-                          )
-                        : const Icon(
-                            Icons.refresh_rounded,
-                            key: ValueKey('idle'),
-                            size: 19,
-                            color: Colors.white,
+                  child: isRefreshing
+                      ? const SizedBox(
+                          width: 19,
+                          height: 19,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor:
+                                AlwaysStoppedAnimation<Color>(Colors.white),
                           ),
-                  ),
+                        )
+                      : const Icon(
+                          Icons.refresh_rounded,
+                          size: 19,
+                          color: Colors.white,
+                        ),
                 ),
               ),
             ],
@@ -530,14 +521,7 @@ class AccueilView extends GetView<AccueilController> {
                   Icons.psychology_rounded,
                   color: Colors.white,
                   size: 26,
-                )
-                    .animate(onPlay: (c) => c.repeat(reverse: true))
-                    .scaleXY(
-                      begin: 0.96,
-                      end: 1.08,
-                      duration: 1800.ms,
-                      curve: Curves.easeInOut,
-                    ),
+                ),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -654,13 +638,7 @@ class AccueilView extends GetView<AccueilController> {
                               width: 0.8,
                             ),
                           ),
-                          child: Icon(icon, color: accentColor, size: 20)
-                              .animate(delay: 180.ms)
-                              .scale(
-                                begin: const Offset(0.7, 0.7),
-                                duration: 420.ms,
-                                curve: Curves.easeOutBack,
-                              ),
+                          child: Icon(icon, color: accentColor, size: 20),
                         ),
                         Container(
                           width: 26,
@@ -785,13 +763,7 @@ class AccueilView extends GetView<AccueilController> {
                     color: accentColor.withValues(alpha: 0.10),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(icon, color: accentColor, size: 19)
-                      .animate(delay: 240.ms)
-                      .scale(
-                        begin: const Offset(0.7, 0.7),
-                        duration: 420.ms,
-                        curve: Curves.easeOutBack,
-                      ),
+                  child: Icon(icon, color: accentColor, size: 19),
                 ),
                 Container(
                   width: 26,
@@ -876,13 +848,7 @@ class AccueilView extends GetView<AccueilController> {
                   Icons.assignment_turned_in_rounded,
                   color: AppColors.primary,
                   size: 22,
-                )
-                    .animate(delay: 300.ms)
-                    .scale(
-                      begin: const Offset(0.72, 0.72),
-                      duration: 450.ms,
-                      curve: Curves.easeOutBack,
-                    ),
+                ),
               ),
               const SizedBox(width: 14),
               Expanded(

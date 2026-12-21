@@ -282,66 +282,56 @@ class _IosCardTileState extends State<IosCardTile> {
       onTapCancel: () => setState(() => _isPressed = false),
       onLongPress: widget.onLongPress,
       behavior: HitTestBehavior.opaque,
-      child: AnimatedScale(
-        scale: _isPressed ? 0.985 : 1.0,
-        duration: const Duration(milliseconds: 130),
-        curve: Curves.easeOutCubic,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 130),
-          color: _isPressed
-              ? AppColors.primary.withValues(alpha: 0.05)
-              : (widget.tileColor ?? Colors.transparent),
-          padding: widget.padding,
-          child: Row(
-            children: [
-              if (widget.leading != null) ...[
-                widget.leading!,
-                const SizedBox(width: 14),
-              ],
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 120),
+        color: _isPressed
+            ? AppColors.primary.withValues(alpha: 0.04)
+            : (widget.tileColor ?? Colors.transparent),
+        padding: widget.padding,
+        child: Row(
+          children: [
+            if (widget.leading != null) ...[
+              widget.leading!,
+              const SizedBox(width: 14),
+            ],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    widget.title,
+                    style: AppTextStyles.iosHeadline.copyWith(
+                      color: widget.titleColor ?? AppColors.textPrimary,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  if (widget.subtitle != null &&
+                      widget.subtitle!.isNotEmpty) ...[
+                    const SizedBox(height: 3),
                     Text(
-                      widget.title,
-                      style: AppTextStyles.iosHeadline.copyWith(
-                        color: widget.titleColor ?? AppColors.textPrimary,
-                        fontWeight: FontWeight.w500,
+                      widget.subtitle!,
+                      style: AppTextStyles.iosFootnote.copyWith(
+                        color: AppColors.textTertiary,
                       ),
                     ),
-                    if (widget.subtitle != null &&
-                        widget.subtitle!.isNotEmpty) ...[
-                      const SizedBox(height: 3),
-                      Text(
-                        widget.subtitle!,
-                        style: AppTextStyles.iosFootnote.copyWith(
-                          color: AppColors.textTertiary,
-                        ),
-                      ),
-                    ],
                   ],
-                ),
+                ],
               ),
-              if (widget.trailing != null) ...[
-                const SizedBox(width: 8),
-                widget.trailing!,
-              ],
-              if (widget.showChevron) ...[
-                const SizedBox(width: 4),
-                AnimatedSlide(
-                  offset: _isPressed ? const Offset(0.18, 0) : Offset.zero,
-                  duration: const Duration(milliseconds: 130),
-                  curve: Curves.easeOutCubic,
-                  child: const Icon(
-                    Icons.chevron_right_rounded,
-                    size: 18,
-                    color: AppColors.iosSystemGray3,
-                  ),
-                ),
-              ],
+            ),
+            if (widget.trailing != null) ...[
+              const SizedBox(width: 8),
+              widget.trailing!,
             ],
-          ),
+            if (widget.showChevron) ...[
+              const SizedBox(width: 4),
+              const Icon(
+                Icons.chevron_right_rounded,
+                size: 18,
+                color: AppColors.iosSystemGray3,
+              ),
+            ],
+          ],
         ),
       ),
     );

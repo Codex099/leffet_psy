@@ -103,10 +103,7 @@ class _AppBottomNavState extends State<AppBottomNav>
           begin: _pillPosition.value,
           end: index.toDouble(),
         ).animate(
-          CurvedAnimation(
-            parent: _pillController,
-            curve: Curves.easeOutBack,
-          ),
+          CurvedAnimation(parent: _pillController, curve: Curves.easeOutCubic),
         );
 
     _pillController
@@ -225,35 +222,19 @@ class _AppBottomNavState extends State<AppBottomNav>
                                       mainAxisAlignment:
                                           MainAxisAlignment.center,
                                       children: [
-                                        AnimatedScale(
-                                          scale: isSelected ? 1.12 : 1.0,
+                                        AnimatedSwitcher(
                                           duration: const Duration(
-                                            milliseconds: 240,
+                                            milliseconds: 200,
                                           ),
-                                          curve: Curves.easeOutBack,
-                                          child: AnimatedSwitcher(
-                                            duration: const Duration(
-                                              milliseconds: 220,
-                                            ),
-                                            transitionBuilder:
-                                                (child, animation) =>
-                                                    ScaleTransition(
-                                              scale: animation,
-                                              child: FadeTransition(
-                                                opacity: animation,
-                                                child: child,
-                                              ),
-                                            ),
-                                            child: Icon(
-                                              isSelected
-                                                  ? item.selectedIcon
-                                                  : item.icon,
-                                              key: ValueKey(isSelected),
-                                              color: isSelected
-                                                  ? Colors.white
-                                                  : AppColors.textTertiary,
-                                              size: 22,
-                                            ),
+                                          child: Icon(
+                                            isSelected
+                                                ? item.selectedIcon
+                                                : item.icon,
+                                            key: ValueKey(isSelected),
+                                            color: isSelected
+                                                ? Colors.white
+                                                : AppColors.textTertiary,
+                                            size: 22,
                                           ),
                                         ),
                                         const SizedBox(height: 2),

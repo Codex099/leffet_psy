@@ -311,26 +311,21 @@ class _BackButtonState extends State<_BackButton> {
         Get.back();
       },
       onTapCancel: () => setState(() => _pressed = false),
-      child: AnimatedScale(
-        scale: _pressed ? 0.88 : 1.0,
-        duration: const Duration(milliseconds: 130),
-        curve: Curves.easeOutBack,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 120),
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: widget.isOnDark
-                ? Colors.white.withValues(alpha: _pressed ? 0.3 : 0.18)
-                : AppColors.fieldBackground.withValues(
-                    alpha: _pressed ? 0.7 : 1.0,
-                  ),
-            shape: BoxShape.circle,
-          ),
-          child: Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: widget.isOnDark ? Colors.white : AppColors.primary,
-            size: 16,
-          ),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 120),
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: widget.isOnDark
+              ? Colors.white.withValues(alpha: _pressed ? 0.3 : 0.18)
+              : AppColors.fieldBackground.withValues(
+                  alpha: _pressed ? 0.7 : 1.0,
+                ),
+          shape: BoxShape.circle,
+        ),
+        child: Icon(
+          Icons.arrow_back_ios_new_rounded,
+          color: widget.isOnDark ? Colors.white : AppColors.primary,
+          size: 16,
         ),
       ),
     );
