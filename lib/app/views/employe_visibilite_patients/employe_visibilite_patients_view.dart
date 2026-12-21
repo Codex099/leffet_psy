@@ -493,13 +493,16 @@ class EmployeVisibilitePatientsView
                   ),
                   const Text(' · ', style: TextStyle(color: AppColors.textHint)),
                 ],
-                Text(
-                  isVisible ? 'Dossier accessible'.tr : 'Dossier masqué'.tr,
-                  style: AppTextStyles.iosCaption2.copyWith(
-                    color: isVisible
-                        ? const Color(0xFF059669)
-                        : AppColors.textSecondary,
-                    fontWeight: isVisible ? FontWeight.w600 : FontWeight.normal,
+                Flexible(
+                  child: Text(
+                    isVisible ? 'Dossier accessible'.tr : 'Dossier masqué'.tr,
+                    style: AppTextStyles.iosCaption2.copyWith(
+                      color: isVisible
+                          ? const Color(0xFF059669)
+                          : AppColors.textSecondary,
+                      fontWeight: isVisible ? FontWeight.w600 : FontWeight.normal,
+                    ),
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ],

@@ -705,17 +705,23 @@ class PatientInfoView extends GetView<PatientInfoController> {
                                           Row(
                                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                             children: [
-                                              Text(
-                                                '${(latestPlan.progression * 100).toInt()}% ${'accompli'.tr}',
-                                                style: AppTextStyles.bodySmall.copyWith(
-                                                  fontWeight: FontWeight.bold,
-                                                  color: AppColors.primary,
+                                              Flexible(
+                                                child: Text(
+                                                  '${(latestPlan.progression * 100).toInt()}% ${'accompli'.tr}',
+                                                  style: AppTextStyles.bodySmall.copyWith(
+                                                    fontWeight: FontWeight.bold,
+                                                    color: AppColors.primary,
+                                                  ),
                                                 ),
                                               ),
-                                              Text(
-                                                '${latestPlan.etapesTerminees} / ${latestPlan.totalEtapes} ${'étapes'.tr} • ${latestPlan.sousEtapesTerminees} / ${latestPlan.totalSousEtapes} ${'séances'.tr}',
-                                                style: AppTextStyles.bodySmall.copyWith(
-                                                  color: AppColors.textSecondary,
+                                              const SizedBox(width: 8),
+                                              Flexible(
+                                                child: Text(
+                                                  '${latestPlan.etapesTerminees} / ${latestPlan.totalEtapes} ${'étapes'.tr} • ${latestPlan.sousEtapesTerminees} / ${latestPlan.totalSousEtapes} ${'séances'.tr}',
+                                                  style: AppTextStyles.bodySmall.copyWith(
+                                                    color: AppColors.textSecondary,
+                                                  ),
+                                                  textAlign: TextAlign.end,
                                                 ),
                                               ),
                                             ],
@@ -945,11 +951,14 @@ class PatientInfoView extends GetView<PatientInfoController> {
                                             mainAxisAlignment:
                                                 MainAxisAlignment.spaceBetween,
                                             children: [
-                                              StatusBadge.active(
-                                                label: hist.isActif
-                                                    ? 'Actif (Réactivé)'.tr
-                                                    : 'Inactif (Désactivé)'.tr,
+                                              Flexible(
+                                                child: StatusBadge.active(
+                                                  label: hist.isActif
+                                                      ? 'Actif (Réactivé)'.tr
+                                                      : 'Inactif (Désactivé)'.tr,
+                                                ),
                                               ),
+                                              const SizedBox(width: 8),
                                               Text(
                                                 hist.dateChangement.length >= 10
                                                     ? hist.dateChangement
@@ -1127,20 +1136,59 @@ class PatientInfoView extends GetView<PatientInfoController> {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'Créneaux automatiques'.tr,
-                                      style: AppTextStyles.bodyMedium,
-                                    ),
-                                    Text(
-                                      'Planification de séances individuelles'.tr,
-                                      style: AppTextStyles.bodySmall,
-                                    ),
-                                  ],
+                                Expanded(
+                                  child: Obx(() {
+                                    final planCfg =
+                                        controller.patientPlanning.value;
+                                    final isAuto =
+                                        planCfg?.modeGeneration == 'auto';
+                                    final subtitleText = planCfg == null
+                                        ? 'Aucun créneau récurrent configuré'.tr
+                                        : (isAuto
+                                            ? 'Mode automatique actif (4 semaines)'
+                                                .tr
+                                            : 'Mode manuel (renouvellement désactivé)'
+                                                .tr);
+                                    return Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'Créneaux automatiques'.tr,
+                                          style: AppTextStyles.bodyMedium,
+                                        ),
+                                        Text(
+                                          subtitleText,
+                                          style: AppTextStyles.bodySmall,
+                                        ),
+                                      ],
+                                    );
+                                  }),
                                 ),
-                                Switch(value: true, onChanged: (v) {}),
+                                const SizedBox(width: 8),
+                                Obx(() {
+                                  final planCfg =
+                                      controller.patientPlanning.value;
+                                  final isAuto =
+                                      planCfg?.modeGeneration == 'auto';
+                                  return Switch(
+                                    value: isAuto,
+                                    onChanged: (v) async {
+                                      if (planCfg == null ||
+                                          planCfg.joursSemaine.isEmpty) {
+                                        await Get.toNamed(
+                                          AppRoutes.planningRecurrent,
+                                          arguments: controller.patientId,
+                                        );
+                                        controller.loadPatientInfo(
+                                            forceRefresh: true);
+                                      } else {
+                                        await controller
+                                            .toggleCreneauxAutomatiques(v);
+                                      }
+                                    },
+                                  );
+                                }),
                               ],
                             ),
                             const SizedBox(height: 12),
@@ -1503,12 +1551,15 @@ class PatientInfoView extends GetView<PatientInfoController> {
                                             color: AppColors.textSecondary,
                                           ),
                                           const SizedBox(width: 4),
-                                          Text(
-                                            '${'Rédigé par'.tr} : ${cr.praticienNom}',
-                                            style: AppTextStyles.iosCaption2
-                                                .copyWith(
-                                              color: AppColors.textSecondary,
-                                              fontWeight: FontWeight.w600,
+                                          Expanded(
+                                            child: Text(
+                                              '${'Rédigé par'.tr} : ${cr.praticienNom}',
+                                              style: AppTextStyles.iosCaption2
+                                                  .copyWith(
+                                                color: AppColors.textSecondary,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                              overflow: TextOverflow.ellipsis,
                                             ),
                                           ),
                                         ],
@@ -1729,6 +1780,7 @@ class PatientInfoView extends GetView<PatientInfoController> {
             title: Text('Rôle familial'.tr, style: AppTextStyles.iosTitle2),
            content: StatefulBuilder(
               builder: (ctx, setDialogState) => DropdownButtonFormField<String>(
+                isExpanded: true,
                 decoration: InputDecoration(labelText: 'Lien de parenté'.tr),
                initialValue: selectedRole,
                 items: [
@@ -1785,28 +1837,30 @@ class PatientInfoView extends GetView<PatientInfoController> {
              : 'Réactiver le patient ?'.tr,
          style: AppTextStyles.iosTitle2,
         ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              isCurrentlyActive
-                  ? 'Le statut du patient passera à Inactif. Une entrée sera ajoutée dans l\'historique des statuts.'.tr
-                 : 'Le statut du patient repassera à Actif. Vous pouvez consigner une observation ou note clinique pour cette réactivation.'.tr,
-             style: AppTextStyles.bodySmall,
-            ),
-            if (!isCurrentlyActive) ...[
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: noteCtrl,
-                maxLines: 3,
-                decoration: InputDecoration(
-                  labelText: 'Note clinique / Dégradation'.tr,
-                 hintText: 'Préciser les motifs ou observations cliniques...'.tr,
-               ),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                isCurrentlyActive
+                    ? 'Le statut du patient passera à Inactif. Une entrée sera ajoutée dans l\'historique des statuts.'.tr
+                   : 'Le statut du patient repassera à Actif. Vous pouvez consigner une observation ou note clinique pour cette réactivation.'.tr,
+               style: AppTextStyles.bodySmall,
               ),
+              if (!isCurrentlyActive) ...[
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: noteCtrl,
+                  maxLines: 3,
+                  decoration: InputDecoration(
+                    labelText: 'Note clinique / Dégradation'.tr,
+                   hintText: 'Préciser les motifs ou observations cliniques...'.tr,
+                 ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
         actions: [
           TextButton(onPressed: () => Get.back(), child: Text('Annuler'.tr)),

@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:get/get.dart';
 import '../models/employee_model.dart';
 import '../models/groupe_model.dart';
@@ -8,6 +9,8 @@ import '../services/employee_service.dart';
 import '../services/groupe_service.dart';
 import '../services/patient_service.dart';
 import '../services/seance_groupe_service.dart';
+import '../utils/conflict_dialog.dart';
+import '../utils/error_translator.dart';
 import '../utils/json_utils.dart';
 import '../utils/time_utils.dart';
 import 'accueil_controller.dart';
@@ -419,9 +422,9 @@ class EditGroupeController extends GetxController {
         },
       };
 
-      final bool isNewGroup = (groupeId == null);
+      final bool wasEditing = groupeId != null;
       GroupeModel saved;
-      if (groupeId != null) {
+      if (wasEditing) {
         saved = await _groupeService.updateGroupe(groupeId!, data);
       } else {
         saved = await _groupeService.createGroupe(data);
@@ -429,10 +432,10 @@ class EditGroupeController extends GetxController {
       }
 
       // Si nouveau groupe avec des patients présélectionnés
-      if (isNewGroup && groupePatients.isNotEmpty && groupeId != null) {
+      if (!wasEditing && groupePatients.isNotEmpty && groupeId != null) {
         for (final p in List.from(groupePatients)) {
           final pid = parseId(p['id'] ?? p['patient_id']);
-         if (pid != null) {
+          if (pid != null) {
             try {
               await _groupeService.addPatientToGroupe(groupeId!, pid);
             } catch (_) {}
@@ -441,28 +444,41 @@ class EditGroupeController extends GetxController {
       }
 
       // Enregistrement des créneaux récurrents et génération des séances sur l'agenda
+      int createdGroupSessions = 0;
+      final List<String> slotConflicts = [];
       if (daySlots.isNotEmpty && groupeId != null) {
         for (final slot in daySlots) {
           final fullDay = dayToFull[slot.day.toLowerCase()] ?? slot.day;
+          final targetDate = _getNextWeekdayDate(slot.day);
+          final dateStr = targetDate.toIso8601String().split('T').first;
           try {
             await _groupeService.setPlanningRecurrent(groupeId!, {
               'jour_semaine': fullDay,
-             'heure_debut': slot.heureDebut,
-             'heure_fin': slot.heureFin,
-           });
+              'heure_debut': slot.heureDebut,
+              'heure_fin': slot.heureFin,
+            });
 
             // Création de la séance de groupe pour le jour correspondant de la semaine
-            final targetDate = _getNextWeekdayDate(slot.day);
-            final dateStr = targetDate.toIso8601String().split('T').first;
-           await _seanceGroupeService.createSeanceGroupe({
+            await _seanceGroupeService.createSeanceGroupe({
               'groupe_id': groupeId!,
-             'date': dateStr,
-             'heure_debut': slot.heureDebut,
-             'heure_fin': slot.heureFin,
-             'statut': 'prevue',
-             if (selectedEmployeeIds.isNotEmpty) 'employe_id': selectedEmployeeIds.first,
-           });
-          } catch (_) {}
+              'date': dateStr,
+              'heure_debut': slot.heureDebut,
+              'heure_fin': slot.heureFin,
+              'statut': 'prevue',
+              if (selectedEmployeeIds.isNotEmpty) 'employe_id': selectedEmployeeIds.first,
+            });
+            createdGroupSessions++;
+          } on DioException catch (e) {
+            final detail = e.response?.data is Map
+                ? e.response?.data['detail']?.toString()
+                : null;
+            final msg = (detail != null && detail.isNotEmpty)
+                ? detail
+                : ErrorTranslator.translate(e);
+            slotConflicts.add('$fullDay $dateStr (${slot.heureDebut}-${slot.heureFin}) : $msg');
+          } catch (e) {
+            slotConflicts.add('$fullDay $dateStr : $e');
+          }
         }
       }
 
@@ -482,17 +498,25 @@ class EditGroupeController extends GetxController {
       } catch (_) {}
 
       status.value = 'success';
-     Get.back(result: true);
-      Get.snackbar(
-        'Succès',
-       groupeId != null ? 'Groupe mis à jour et créneaux planifiés.' : 'Groupe créé et créneaux planifiés.',
-       snackPosition: SnackPosition.BOTTOM,
-      );
+      Get.back(result: true);
+      if (slotConflicts.isNotEmpty) {
+        ConflictDialog.showBatchConflicts(
+          createdCount: createdGroupSessions,
+          conflicts: slotConflicts,
+        );
+      } else {
+        Get.snackbar(
+          'Succès'.tr,
+          wasEditing
+              ? 'Groupe mis à jour et créneaux planifiés.'.tr
+              : 'Groupe créé et créneaux planifiés.'.tr,
+          snackPosition: SnackPosition.BOTTOM,
+        );
+      }
     } catch (e) {
-      errorMessage.value = e.toString();
-      status.value = 'error';
-     Get.snackbar('Erreur', errorMessage.value, snackPosition: SnackPosition.BOTTOM);
-   }
+      status.value = 'success';
+      Get.snackbar('Erreur'.tr, ErrorTranslator.translate(e), snackPosition: SnackPosition.BOTTOM);
+    }
   }
 
   DateTime _getNextWeekdayDate(String dayStr) {

@@ -224,9 +224,25 @@ class NotificationService {
   }
 
   /// Synchronise les rappels locaux pour toutes les séances futures de l'agenda.
+  /// [replaceAll] = true quand appelé par AgendaController (liste complète),
+  /// false quand appelé par AccueilController (uniquement les séances du jour).
   static Future<void> syncAgendaReminders(
-      List<AgendaSessionItem> sessions) async {
-    _lastSessions = List<AgendaSessionItem>.from(sessions);
+    List<AgendaSessionItem> sessions, {
+    bool replaceAll = true,
+  }) async {
+    if (replaceAll) {
+      _lastSessions = List<AgendaSessionItem>.from(sessions);
+    } else {
+      // Fusionner sans écraser les séances des autres jours déjà connues
+      final existingByKey = <String, AgendaSessionItem>{
+        for (final s in _lastSessions) '${s.isGroupe ? "g" : "i"}_${s.id}': s,
+      };
+      for (final s in sessions) {
+        existingByKey['${s.isGroupe ? "g" : "i"}_${s.id}'] = s;
+      }
+      _lastSessions = existingByKey.values.toList();
+    }
+
     if (kIsWeb || !_initialized) return;
 
     await cancelAll();
@@ -260,7 +276,7 @@ class NotificationService {
       macOS: darwinDetails,
     );
 
-    for (final session in sessions) {
+    for (final session in _lastSessions) {
       final st = session.statut.toLowerCase();
       if (st == 'faite' ||
           st == 'fait' ||
@@ -276,7 +292,7 @@ class NotificationService {
       }
 
       final baseHash = '${session.isGroupe ? "g" : "i"}_${session.id}'.hashCode &
-          0x3FFFFFFF;
+          0x1FFFFFFF;
 
       if (include24h) {
         final trigger24h = startDt.subtract(const Duration(hours: 24));
@@ -288,7 +304,7 @@ class NotificationService {
               ? '${session.title} • الموعد: ${session.date} على ${session.heureDebut}'
               : '${session.title} • Prévue demain à ${session.heureDebut}';
           await _scheduleOne(
-            id: baseHash * 2,
+            id: baseHash * 3,
             scheduledDate: trigger24h,
             title: title,
             body: body,
@@ -308,16 +324,81 @@ class NotificationService {
               ? '${session.title} • تبدأ على الساعة ${session.heureDebut}'
               : '${session.title} • Début à ${session.heureDebut}';
           await _scheduleOne(
-            id: baseHash * 2 + 1,
+            id: baseHash * 3 + 1,
             scheduledDate: trigger1h,
             title: title,
             body: body,
             details: details,
             payload: 'agenda:${session.date}',
           );
+        } else {
+          // Si créée à moins d'1h du début, planifier un rappel 15 min avant (ou 2 min avant)
+          final trigger15m = startDt.subtract(const Duration(minutes: 15));
+          final fallbackTrigger = trigger15m.isAfter(now)
+              ? trigger15m
+              : (startDt.difference(now).inMinutes >= 3
+                  ? now.add(const Duration(minutes: 1))
+                  : null);
+          if (fallbackTrigger != null) {
+            final minsLeft = startDt.difference(fallbackTrigger).inMinutes;
+            final title = isArabic
+                ? 'تذكير: جلسة قريباً (${session.heureDebut})'
+                : 'Séance imminente (${session.heureDebut})';
+            final body = isArabic
+                ? '${session.title} • تبدأ خلال $minsLeft دقيقة'
+                : '${session.title} • Début dans $minsLeft min';
+            await _scheduleOne(
+              id: baseHash * 3 + 2,
+              scheduledDate: fallbackTrigger,
+              title: title,
+              body: body,
+              details: details,
+              payload: 'agenda:${session.date}',
+            );
+          }
         }
       }
     }
+  }
+
+  /// Envoie une notification de test immédiate et retourne le nombre de rappels planifiés.
+  static Future<int> sendTestNotification() async {
+    if (kIsWeb || !_initialized) return 0;
+    final granted = await requestPermissions();
+    if (!granted) return -1;
+
+    final isArabic = LanguageService.isArabic;
+    const androidDetails = AndroidNotificationDetails(
+      _channelId,
+      _channelName,
+      channelDescription: _channelDesc,
+      importance: Importance.high,
+      priority: Priority.high,
+      icon: '@mipmap/launcher_icon',
+    );
+    const darwinDetails = DarwinNotificationDetails(
+      presentAlert: true,
+      presentBadge: true,
+      presentSound: true,
+    );
+    const details = NotificationDetails(
+      android: androidDetails,
+      iOS: darwinDetails,
+      macOS: darwinDetails,
+    );
+
+    final pending = await _plugin.pendingNotificationRequests();
+
+    await _plugin.show(
+      id: 999999,
+      title: isArabic ? 'اختبار الإشعارات ناجح' : 'Test de notification réussi',
+      body: isArabic
+          ? 'الإشعارات مفعّلة (${pending.length} تذكير مجدول).'
+          : 'Les rappels fonctionnent (${pending.length} rappel(s) planifié(s)).',
+      notificationDetails: details,
+      payload: 'agenda:test',
+    );
+    return pending.length;
   }
 
   static Future<void> _scheduleOne({
@@ -329,7 +410,11 @@ class NotificationService {
     String? payload,
   }) async {
     try {
-      final tzDate = tz.TZDateTime.from(scheduledDate, tz.local);
+      // Utiliser tz.UTC avec le timestamp exact évite tout décalage si tz.local n'est pas configuré
+      final tzDate = tz.TZDateTime.fromMillisecondsSinceEpoch(
+        tz.UTC,
+        scheduledDate.millisecondsSinceEpoch,
+      );
       await _plugin.zonedSchedule(
         id: id,
         scheduledDate: tzDate,

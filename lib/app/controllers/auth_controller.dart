@@ -59,7 +59,7 @@ class AuthController extends GetxController {
           errorMessage.value = e.message ?? 'Erreur lors de la connexion.'.tr;
         }
       } else {
-        errorMessage.value = 'Une erreur inattendue est survenue : $e'.tr;
+        errorMessage.value = '${'Une erreur inattendue est survenue'.tr} : $e';
       }
       return false;
     } finally {

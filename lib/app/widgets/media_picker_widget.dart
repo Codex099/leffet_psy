@@ -115,7 +115,7 @@ class _MediaPickerWidgetState extends State<MediaPickerWidget> {
               children: [
                 const Icon(Icons.check_circle_rounded, color: Colors.white, size: 18),
                 const SizedBox(width: 8),
-                Text('Média ajouté avec succès'.tr),
+                Expanded(child: Text('Média ajouté avec succès'.tr)),
               ],
             ),
             backgroundColor: AppColors.primary,

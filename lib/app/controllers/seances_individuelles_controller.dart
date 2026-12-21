@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../models/employee_model.dart';
 import '../models/patient_model.dart';
 import '../models/seance_model.dart';
 import '../services/auth_service.dart';
 import '../services/cache_manager.dart';
+import '../services/employee_service.dart';
 import '../services/patient_service.dart';
 import '../services/seance_service.dart';
 import 'accueil_controller.dart';
@@ -42,10 +44,12 @@ class SeancesIndividuellesController extends GetxController {
   final SeanceService _seanceService = SeanceService();
   final PatientService _patientService = PatientService();
   final PlanningRecurrentService _planningService = PlanningRecurrentService();
+  final EmployeeService _employeeService = EmployeeService();
   final AuthService _authService = AuthService();
 
   final RxList<SeanceModel> allSeances = <SeanceModel>[].obs;
   final RxList<PatientModel> allPatients = <PatientModel>[].obs;
+  final RxList<EmployeeModel> allEmployees = <EmployeeModel>[].obs;
   final RxBool isAdmin = false.obs;
 
   final RxString status = 'loading'.obs;
@@ -57,6 +61,8 @@ class SeancesIndividuellesController extends GetxController {
 
  // ── Formulaire Créneau Récurrent Patient ──
   final Rx<dynamic> selectedPatientId = Rx<dynamic>(null);
+  final RxList<dynamic> selectedEmployeeIds = <dynamic>[].obs;
+  final RxBool creneauxAutomatiques = false.obs;
   final RxList<String> selectedDays = <String>['Lun', 'Mer'].obs;
  final RxString modeCreneaux = 'fixe'.obs;
  final RxString heureDebut = '10:00'.obs;
@@ -148,10 +154,12 @@ class SeancesIndividuellesController extends GetxController {
       final results = await Future.wait([
         _seanceService.getSeances(),
         _patientService.getPatients(),
+        _employeeService.getEmployees(),
       ]);
 
       final seancesList = results[0] as List<SeanceModel>;
       final patientsList = results[1] as List<PatientModel>;
+      final employeesList = results[2] as List<EmployeeModel>;
 
       seancesList.sort((a, b) {
         final compDate = b.date.compareTo(a.date);
@@ -161,6 +169,7 @@ class SeancesIndividuellesController extends GetxController {
 
       allSeances.value = seancesList;
       allPatients.value = patientsList;
+      allEmployees.value = employeesList;
 
       if (patientsList.isNotEmpty && selectedPatientId.value == null) {
         selectedPatientId.value = patientsList.first.id;
@@ -372,7 +381,7 @@ class SeancesIndividuellesController extends GetxController {
 
   bool isDaySelected(String day) => selectedDays.contains(day);
 
-  Future<bool> enregistrerCreneauRecurrent() async {
+  Future<bool> enregistrerCreneauRecurrent({VoidCallback? onCloseSheet}) async {
     if (selectedPatientId.value == null) {
       Get.snackbar('Erreur', 'Veuillez sélectionner un patient.', snackPosition: SnackPosition.BOTTOM);
       return false;
@@ -404,52 +413,60 @@ class SeancesIndividuellesController extends GetxController {
     }
 
     try {
+      final isAuto = creneauxAutomatiques.value;
+      final modeGen = isAuto ? 'auto' : 'manuel';
+      final primaryEmpId =
+          selectedEmployeeIds.isNotEmpty ? selectedEmployeeIds.first : null;
+      final List<dynamic> allConflicts = [];
+      int totalCreated = 0;
+
+      final List<String> encodedDays;
+      final String baseDebut;
+      final String baseFin;
+
       if (modeCreneaux.value == 'fixe') {
-       final fullDays = selectedDays.map((d) => dayToFull[d] ?? d.toLowerCase()).toList();
-
-        await _planningService.setPlanningRecurrent(selectedPatientId.value, {
-          'jours_semaine': fullDays,
-         'heure_debut': heureDebut.value,
-         'heure_fin': heureFin.value,
-        });
-
-        try {
-          final res = await _planningService.genererSeances(selectedPatientId.value);
-          final conflicts = res['conflicts'] as List<dynamic>?;
-          final createdCount = res['created'] as int? ?? 0;
-          if (conflicts != null && conflicts.isNotEmpty) {
-            ConflictDialog.showBatchConflicts(
-              createdCount: createdCount,
-              conflicts: conflicts,
-            );
-          }
-        } catch (_) {}
+        encodedDays =
+            selectedDays.map((d) => dayToFull[d] ?? d.toLowerCase()).toList();
+        baseDebut = heureDebut.value;
+        baseFin = heureFin.value;
       } else {
-        for (final day in selectedDays) {
+        encodedDays = selectedDays.map((day) {
           final fullDay = dayToFull[day] ?? day.toLowerCase();
           final start = getSlotStartForDay(day);
           final end = getSlotEndForDay(day);
+          return '$fullDay|$start|$end';
+        }).toList();
+        baseDebut = getSlotStartForDay(selectedDays.first);
+        baseFin = getSlotEndForDay(selectedDays.first);
+      }
 
-          await _planningService.setPlanningRecurrent(selectedPatientId.value, {
-            'jours_semaine': [fullDay],
-           'heure_debut': start,
-           'heure_fin': end,
-         });
+      final saved = await _planningService.setPlanningRecurrent(
+        selectedPatientId.value,
+        {
+          'jours_semaine': encodedDays,
+          'heure_debut': baseDebut,
+          'heure_fin': baseFin,
+          'employe_id': primaryEmpId,
+          'employe_ids': selectedEmployeeIds.toList(),
+          'mode_generation': modeGen,
+          'horizon_jours': 28,
+        },
+      );
 
-          try {
-            final res = await _planningService.genererSeances(selectedPatientId.value);
-            final conflicts = res['conflicts'] as List<dynamic>?;
-            final createdCount = res['created'] as int? ?? 0;
-            if (conflicts != null && conflicts.isNotEmpty) {
-              ConflictDialog.showBatchConflicts(
-                createdCount: createdCount,
-                conflicts: conflicts,
-              );
-            }
-          } catch (_) {}
+      if (isAuto) {
+        totalCreated = saved.generatedCount;
+        allConflicts.addAll(saved.conflicts);
+      } else {
+        final res =
+            await _planningService.genererSeances(selectedPatientId.value);
+        totalCreated = res['created'] as int? ?? 0;
+        final conf = res['conflicts'] as List<dynamic>?;
+        if (conf != null && conf.isNotEmpty) {
+          allConflicts.addAll(conf);
         }
       }
 
+      AppCacheManager.invalidate(CacheKeys.patientPlanning(selectedPatientId.value));
       AppCacheManager.invalidateTag(CacheTags.seances);
       AppCacheManager.invalidateTag(CacheTags.dashboard);
 
@@ -465,33 +482,47 @@ class SeancesIndividuellesController extends GetxController {
         }
       } catch (_) {}
 
-      Get.snackbar(
-        'Créneau enregistré',
-       'Le planning a été configuré et synchronisé sur l\'agenda.',
-       snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.black.withValues(alpha: 0.85),
-        colorText: Colors.white,
-        duration: const Duration(seconds: 3),
-      );
+      onCloseSheet?.call();
+
+      if (allConflicts.isNotEmpty) {
+        ConflictDialog.showBatchConflicts(
+          createdCount: totalCreated,
+          conflicts: allConflicts,
+        );
+      } else {
+        Get.snackbar(
+          'Créneau enregistré'.tr,
+          isAuto
+              ? '$totalCreated ${'séance(s) générée(s) — Créneaux automatiques activés (4 semaines).'.tr}'
+              : '$totalCreated ${'séance(s) créée(s) en mode manuel et synchronisées sur l\'agenda.'.tr}',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.black.withValues(alpha: 0.85),
+          colorText: Colors.white,
+          duration: const Duration(seconds: 3),
+        );
+      }
 
       return true;
     } catch (e) {
       String errorMsg = e.toString();
+      int? statusCode;
       if (e is DioException) {
-        final detail = e.response?.data is Map ? e.response?.data['detail'] : null;
-        if (detail is String) {
+        statusCode = e.response?.statusCode;
+        final detail =
+            e.response?.data is Map ? e.response?.data['detail'] : null;
+        if (detail is String && detail.isNotEmpty) {
           errorMsg = detail;
         } else if (e.message != null && e.message!.isNotEmpty) {
           errorMsg = e.message!;
         }
       }
-      if (errorMsg.contains('Conflit d\'horaires')) {
+      if (statusCode == 409 || errorMsg.contains('Conflit')) {
         ConflictDialog.show(
           title: 'Créneau indisponible'.tr,
           message: errorMsg,
         );
       } else {
-        Get.snackbar('Erreur', 'Impossible d\'enregistrer le créneau : $errorMsg',
+        Get.snackbar('Erreur'.tr, 'Impossible d\'enregistrer le créneau : $errorMsg',
             snackPosition: SnackPosition.BOTTOM);
       }
       return false;
@@ -564,21 +595,23 @@ class SeancesIndividuellesController extends GetxController {
       return true;
     } catch (e) {
       String errorMsg = e.toString();
+      int? statusCode;
       if (e is DioException) {
+        statusCode = e.response?.statusCode;
         final detail = e.response?.data is Map ? e.response?.data['detail'] : null;
-        if (detail is String) {
+        if (detail is String && detail.isNotEmpty) {
           errorMsg = detail;
         } else if (e.message != null && e.message!.isNotEmpty) {
           errorMsg = e.message!;
         }
       }
-      if (errorMsg.contains('Conflit d\'horaires')) {
+      if (statusCode == 409 || errorMsg.contains('Conflit')) {
         ConflictDialog.show(
           title: 'Créneau indisponible'.tr,
           message: errorMsg,
         );
       } else {
-        Get.snackbar('Erreur', 'Impossible de modifier le rendez-vous : $errorMsg',
+        Get.snackbar('Erreur'.tr, 'Impossible de modifier le rendez-vous : $errorMsg',
             snackPosition: SnackPosition.BOTTOM);
       }
       return false;

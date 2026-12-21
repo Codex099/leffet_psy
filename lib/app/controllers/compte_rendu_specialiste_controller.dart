@@ -11,6 +11,7 @@ import '../services/seance_groupe_service.dart';
 import '../services/seance_service.dart';
 import '../services/tache_service.dart';
 import '../utils/json_utils.dart';
+import '../utils/time_utils.dart';
 import 'accueil_controller.dart';
 import 'agenda_controller.dart';
 
@@ -89,6 +90,7 @@ class CompteRenduSpecialisteController extends GetxController {
   final RxBool activerRappel = false.obs;
   final RxString rappelDate = ''.obs;
   final RxString rappelMessage = ''.obs;
+  final TextEditingController rappelMessageController = TextEditingController();
   final RxString rappelPriorite = 'normale'.obs; // 'normale' | 'haute'
   final RxBool notifierEquipe = true.obs;
 
@@ -99,12 +101,16 @@ class CompteRenduSpecialisteController extends GetxController {
     clinicalNotesController.addListener(() {
       descriptionEtat.value = clinicalNotesController.text;
     });
+    rappelMessageController.addListener(() {
+      rappelMessage.value = rappelMessageController.text;
+    });
     loadData();
   }
 
   @override
   void onClose() {
     clinicalNotesController.dispose();
+    rappelMessageController.dispose();
     for (final p in participants) {
       p.noteController.dispose();
     }
@@ -306,11 +312,18 @@ class CompteRenduSpecialisteController extends GetxController {
     if (isGroupe.value) {
       final s = seanceGroupe.value;
       if (s == null) return '';
-      return '${s.date} · ${s.heureDebut} — ${s.heureFin}';
+      final deb = TimeUtils.formatShortTime(s.heureDebut);
+      final fin = TimeUtils.formatShortTime(s.heureFin);
+      return '${s.date} · $deb — $fin';
     }
     final s = seanceIndiv.value;
     if (s == null) return '';
-    return '${s.date} · ${s.heureDebut} — ${s.heureFin} (${s.duree})';
+    final deb = TimeUtils.formatShortTime(s.heureDebut);
+    final fin = TimeUtils.formatShortTime(s.heureFin);
+    final duree = s.duree;
+    return duree.isNotEmpty
+        ? '${s.date} · $deb — $fin ($duree)'
+        : '${s.date} · $deb — $fin';
   }
 
   /// Nom du responsable

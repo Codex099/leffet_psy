@@ -181,49 +181,58 @@ class CompteRenduConsultationView
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Type badge + statut
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: controller.isGroupe.value
-                        ? AppColors.secondary.withValues(alpha: 0.15)
-                        : AppColors.primary.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        controller.isGroupe.value
-                            ? Icons.groups_rounded
-                            : Icons.person_rounded,
-                        size: 14,
-                        color: controller.isGroupe.value
-                            ? AppColors.secondary
-                            : AppColors.primary,
-                      ),
-                      const SizedBox(width: 5),
-                      Text(
-                        controller.isGroupe.value
-                            ? 'Séance de Groupe'.tr
-                            : 'Consultation Individuelle'.tr,
-                        style: AppTextStyles.iosCaption1.copyWith(
-                          fontWeight: FontWeight.w700,
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: controller.isGroupe.value
+                          ? AppColors.secondary.withValues(alpha: 0.15)
+                          : AppColors.primary.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          controller.isGroupe.value
+                              ? Icons.groups_rounded
+                              : Icons.person_rounded,
+                          size: 14,
                           color: controller.isGroupe.value
                               ? AppColors.secondary
                               : AppColors.primary,
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 5),
+                        Flexible(
+                          child: Text(
+                            controller.isGroupe.value
+                                ? 'Séance de Groupe'.tr
+                                : 'Consultation Individuelle'.tr,
+                            style: AppTextStyles.iosCaption1.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: controller.isGroupe.value
+                                  ? AppColors.secondary
+                                  : AppColors.primary,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                const Spacer(),
-                if (controller.isAlreadyValidated.value)
-                  StatusBadge.active(label: 'Validé'.tr)
-                else
-                  StatusBadge.pending(label: 'Brouillon'.tr),
-              ],
+                  if (controller.isAlreadyValidated.value)
+                    StatusBadge.active(label: 'Validé'.tr)
+                  else
+                    StatusBadge.pending(label: 'Brouillon'.tr),
+                ],
+              ),
             ),
             const SizedBox(height: 14),
 
@@ -327,11 +336,13 @@ class CompteRenduConsultationView
             children: [
               Icon(icon, size: 20, color: color),
               const SizedBox(width: 10),
-              Text(
-                label,
-                style: AppTextStyles.iosHeadline.copyWith(
-                  color: color,
-                  fontWeight: FontWeight.w700,
+              Expanded(
+                child: Text(
+                  label,
+                  style: AppTextStyles.iosHeadline.copyWith(
+                    color: color,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ],
@@ -501,11 +512,13 @@ class CompteRenduConsultationView
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Text(
-                          'Déroulement \u0026 Synthèse clinique'.tr,
-                          style: AppTextStyles.iosCaption1.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.primary,
+                        Expanded(
+                          child: Text(
+                            'Déroulement \u0026 Synthèse clinique'.tr,
+                            style: AppTextStyles.iosCaption1.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.primary,
+                            ),
                           ),
                         ),
                       ],
@@ -680,11 +693,14 @@ class CompteRenduConsultationView
                   children: [
                     const Icon(Icons.edit_rounded, color: Colors.white, size: 20),
                     const SizedBox(width: 8),
-                    Text(
-                      'Modifier ce compte-rendu'.tr,
-                      style: AppTextStyles.iosHeadline.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
+                    Flexible(
+                      child: Text(
+                        'Modifier ce compte-rendu'.tr,
+                        style: AppTextStyles.iosHeadline.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                        ),
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ],

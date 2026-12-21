@@ -1,21 +1,30 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import '../models/agenda_session_item.dart';
+import '../models/employee_model.dart';
 import '../models/seance_model.dart';
 import '../models/seance_groupe_model.dart';
 import '../services/auth_service.dart';
 import '../services/cache_manager.dart';
+import '../services/employee_service.dart';
 import '../services/notification_service.dart';
 import '../services/seance_service.dart';
 import '../services/seance_groupe_service.dart';
+import '../utils/conflict_dialog.dart';
+import 'accueil_controller.dart';
 
 class AgendaController extends GetxController {
   final SeanceService _seanceService = SeanceService();
   final SeanceGroupeService _seanceGroupeService = SeanceGroupeService();
+  final EmployeeService _employeeService = EmployeeService();
   final AuthService _authService = AuthService();
 
   /// Toutes les séances chargées
   final RxList<AgendaSessionItem> allSessions = <AgendaSessionItem>[].obs;
+  final RxList<EmployeeModel> availableEmployees = <EmployeeModel>[].obs;
+  final RxBool isMutatingSession = false.obs;
   // Compatibilité ascendante
   List<AgendaSessionItem> get items => allSessions;
   List<AgendaSessionItem> get seances => allSessions;
@@ -124,6 +133,153 @@ class AgendaController extends GetxController {
   }
 
   Future<void> refreshData() => loadAgenda(forceRefresh: true);
+
+  /// Charge la liste des employés (pour réassigner lors de la modification admin)
+  Future<List<EmployeeModel>> loadEmployeesForEdit() async {
+    if (availableEmployees.isNotEmpty) return availableEmployees;
+    final cached = AppCacheManager.get<List<EmployeeModel>>(CacheKeys.employesList);
+    if (cached != null && cached.isNotEmpty) {
+      availableEmployees.value = cached;
+      return cached;
+    }
+    try {
+      final list = await _employeeService.getEmployees();
+      availableEmployees.value = list;
+      AppCacheManager.set<List<EmployeeModel>>(
+        CacheKeys.employesList,
+        list,
+        tags: {CacheTags.employes},
+      );
+      return list;
+    } catch (_) {
+      return [];
+    }
+  }
+
+  /// Modifie une séance (individuelle ou de groupe) — réservé à l'administrateur
+  Future<bool> updateSession(
+    AgendaSessionItem session, {
+    required String date,
+    required String heureDebut,
+    required String heureFin,
+    required String statut,
+    dynamic employeId,
+  }) async {
+    if (!isAdmin.value) return false;
+    isMutatingSession.value = true;
+    try {
+      if (session.isGroupe) {
+        final payload = <String, dynamic>{
+          'date': date,
+          'heure_debut': heureDebut,
+          'heure_fin': heureFin,
+          'statut': statut,
+          if (employeId != null && employeId.toString().isNotEmpty)
+            'employe_id': employeId.toString(),
+        };
+        await _seanceGroupeService.updateSeanceGroupe(session.id, payload);
+      } else {
+        final payload = <String, dynamic>{
+          'date': date,
+          'heure_debut': heureDebut,
+          'heure_fin': heureFin,
+          'statut': statut,
+          if (employeId != null && employeId.toString().isNotEmpty)
+            'employe_ids': [employeId.toString()],
+        };
+        await _seanceService.updateSeance(session.id, payload);
+      }
+
+      AppCacheManager.invalidateTag(CacheTags.seances);
+      AppCacheManager.invalidateTag(CacheTags.dashboard);
+      await loadAgenda(forceRefresh: true);
+      _refreshDashboardIfRegistered();
+
+      Get.snackbar(
+        'Succès'.tr,
+        'Séance modifiée avec succès'.tr,
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return true;
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 409) {
+        final detail = e.response?.data is Map
+            ? (e.response?.data['detail']?.toString() ?? e.message ?? '')
+            : (e.message ?? '');
+        ConflictDialog.show(
+          title: 'Créneau indisponible'.tr,
+          message: detail.isNotEmpty ? detail : 'Conflit d\'horaires détecté.'.tr,
+          dateStr: date,
+          timeStr: '$heureDebut - $heureFin',
+        );
+      } else {
+        Get.snackbar(
+          'Erreur'.tr,
+          e.message ?? e.toString(),
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.white,
+        );
+      }
+      return false;
+    } catch (e) {
+      Get.snackbar(
+        'Erreur'.tr,
+        e.toString(),
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.white,
+      );
+      return false;
+    } finally {
+      isMutatingSession.value = false;
+    }
+  }
+
+  /// Supprime une séance (individuelle ou de groupe) — réservé à l'administrateur
+  Future<bool> deleteSession(AgendaSessionItem session) async {
+    if (!isAdmin.value) return false;
+    isMutatingSession.value = true;
+    try {
+      if (session.isGroupe) {
+        await _seanceGroupeService.deleteSeanceGroupe(session.id);
+      } else {
+        await _seanceService.deleteSeance(session.id);
+      }
+
+      allSessions.removeWhere(
+        (s) => s.id == session.id && s.isGroupe == session.isGroupe,
+      );
+      NotificationService.syncAgendaReminders(allSessions);
+      AppCacheManager.invalidateTag(CacheTags.seances);
+      AppCacheManager.invalidateTag(CacheTags.dashboard);
+      await loadAgenda(forceRefresh: true);
+      _refreshDashboardIfRegistered();
+
+      Get.snackbar(
+        'Succès'.tr,
+        'Séance supprimée avec succès'.tr,
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return true;
+    } catch (e) {
+      Get.snackbar(
+        'Erreur'.tr,
+        e.toString(),
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.white,
+      );
+      return false;
+    } finally {
+      isMutatingSession.value = false;
+    }
+  }
+
+  void _refreshDashboardIfRegistered() {
+    try {
+      if (Get.isRegistered<AccueilController>()) {
+        Get.find<AccueilController>().loadDashboard(forceRefresh: true);
+      }
+    } catch (_) {}
+  }
 
   /// 7 jours de la semaine courante (du Dimanche au Samedi)
   List<DateTime> get currentWeekDays {

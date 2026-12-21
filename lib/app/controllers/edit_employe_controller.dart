@@ -132,8 +132,9 @@ class EditEmployeController extends GetxController {
           'password': password.value.trim(),
       };
 
+      final bool wasEditing = employeId != null;
       EmployeeModel saved;
-      if (employeId != null) {
+      if (wasEditing) {
         saved = await _employeeService.updateEmployee(employeId!, data);
       } else {
         saved = await _employeeService.createEmployee(data);
@@ -141,10 +142,15 @@ class EditEmployeController extends GetxController {
       }
 
       // Synchroniser les patients assignés (y compris si liste modifiée ou vidée)
-      await _employeeService.assignPatients(
-        saved.id,
-        selectedPatientIds.map((e) => e.toString()).toList(),
-      );
+      bool assignFailed = false;
+      try {
+        await _employeeService.assignPatients(
+          saved.id,
+          selectedPatientIds.map((e) => e.toString()).toList(),
+        );
+      } catch (_) {
+        assignFailed = true;
+      }
 
       AppCacheManager.invalidateTag(CacheTags.employes);
 
@@ -156,11 +162,19 @@ class EditEmployeController extends GetxController {
 
       status.value = 'success';
       Get.back(result: true);
-      Get.snackbar(
-        'Succès',
-        employeId != null ? 'Employé mis à jour.' : 'Employé créé avec succès.',
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      if (assignFailed) {
+        Get.snackbar(
+          'Attention'.tr,
+          'Employé enregistré, mais la synchronisation des patients a échoué.'.tr,
+          snackPosition: SnackPosition.BOTTOM,
+        );
+      } else {
+        Get.snackbar(
+          'Succès'.tr,
+          wasEditing ? 'Employé mis à jour.'.tr : 'Employé créé avec succès.'.tr,
+          snackPosition: SnackPosition.BOTTOM,
+        );
+      }
     } catch (e) {
       String msg = e.toString();
       if (e is DioException && e.response?.data != null) {
@@ -177,9 +191,8 @@ class EditEmployeController extends GetxController {
           }
         }
       }
-      errorMessage.value = msg;
-      status.value = 'error';
-      Get.snackbar('Erreur', msg, snackPosition: SnackPosition.BOTTOM);
+      status.value = 'success';
+      Get.snackbar('Erreur'.tr, msg, snackPosition: SnackPosition.BOTTOM);
     }
   }
 }

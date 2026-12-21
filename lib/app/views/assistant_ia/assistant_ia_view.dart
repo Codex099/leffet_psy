@@ -26,7 +26,7 @@ class AssistantIaView extends GetView<AssistantIaController> {
         preferredSize: const Size.fromHeight(76),
         child: CreativeAppBar(
           title: "Assistant IA".tr,
-          subtitle: "Gemini PsyCare".tr,
+          subtitle: "Gemini Leffet Psy".tr,
           showBackButton: true,
           actions: [
             // Bouton Historique des discussions

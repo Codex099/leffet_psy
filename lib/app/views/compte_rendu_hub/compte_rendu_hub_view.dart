@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../controllers/compte_rendu_hub_controller.dart';
 import '../../models/agenda_session_item.dart';
 import '../../routes/app_routes.dart';
+import '../../utils/time_utils.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../widgets/clinical_decorations.dart';
@@ -256,24 +257,28 @@ class CompteRenduHubView extends GetView<CompteRenduHubController> {
               child: Icon(icon, size: 18, color: color),
             ),
             const SizedBox(width: 10),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  count,
-                  style: AppTextStyles.iosTitle3.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: color,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    count,
+                    style: AppTextStyles.iosTitle3.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: color,
+                    ),
                   ),
-                ),
-                Text(
-                  title,
-                  style: AppTextStyles.iosCaption2.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textSecondary,
+                  Text(
+                    title,
+                    style: AppTextStyles.iosCaption2.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textSecondary,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ],
         ),
@@ -309,7 +314,7 @@ class CompteRenduHubView extends GetView<CompteRenduHubController> {
                 ),
           title: session.title,
           subtitle:
-              '${session.date} • ${session.heureDebut} - ${session.heureFin} • ${session.isGroupe ? "Atelier Collectif".tr : "Individuel".tr}',
+              '${session.date} • ${TimeUtils.formatShortTime(session.heureDebut)} - ${TimeUtils.formatShortTime(session.heureFin)} • ${session.isGroupe ? "Atelier Collectif".tr : "Individuel".tr}',
          showChevron: true,
           trailing: Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),

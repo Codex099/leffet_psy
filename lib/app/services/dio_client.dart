@@ -5,6 +5,8 @@ import '../config/api_config.dart';
 import '../routes/app_routes.dart';
 import '../utils/error_translator.dart';
 import 'cache_manager.dart';
+import 'notification_service.dart';
+import 'persistent_cache_service.dart';
 
 /// Client Dio centralisé avec intercepteurs JWT.
 /// - Injecte automatiquement le token Bearer dans chaque requête
@@ -116,6 +118,8 @@ class _AuthInterceptor extends Interceptor {
       await _storage.delete(key: ApiConfig.secureKeyToken);
       await _storage.delete(key: ApiConfig.secureKeyUser);
       AppCacheManager.clearAll();
+      await PersistentCacheService.clearAll();
+      await NotificationService.cancelAll();
       DioClient.reset();
       if (Get.currentRoute != AppRoutes.login) {
         Get.offAllNamed(AppRoutes.login);
@@ -176,25 +180,27 @@ class _ErrorInterceptor extends Interceptor {
        break;
       case DioExceptionType.badResponse:
         final status = err.response?.statusCode;
+        final rawData = err.response?.data;
+        final detail = rawData is Map ? rawData['detail'] : null;
+        String? detailText;
+        if (detail is String && detail.trim().isNotEmpty) {
+          detailText = detail;
+        } else if (detail is List) {
+          detailText = detail
+              .map((e) => e is Map ? (e['msg']?.toString() ?? e.toString()) : e.toString())
+              .join(', ');
+        } else if (detail != null) {
+          detailText = detail.toString();
+        }
+
         if (status == 403) {
-          message = 'Accès refusé pour cette action.';
-       } else if (status == 404) {
-          message = 'Ressource introuvable.';
-       } else if (status != null && status >= 500) {
+          message = detailText ?? 'Accès refusé pour cette action.';
+        } else if (status == 404) {
+          message = detailText ?? 'Ressource introuvable.';
+        } else if (status != null && status >= 500) {
           message = 'Erreur serveur. Veuillez réessayer.';
-       } else {
-          final detail = err.response?.data?['detail'];
-         if (detail is String) {
-            message = detail;
-          } else if (detail is List) {
-            message = detail
-                .map((e) => e is Map ? (e['msg']?.toString() ?? e.toString()) : e.toString())
-               .join(', ');
-         } else if (detail != null) {
-            message = detail.toString();
-          } else {
-            message = 'Une erreur est survenue.';
-         }
+        } else {
+          message = detailText ?? 'Une erreur est survenue.';
         }
         break;
       default:

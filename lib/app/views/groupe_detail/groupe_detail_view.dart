@@ -6,6 +6,7 @@ import '../../routes/app_routes.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../utils/json_utils.dart';
+import '../../utils/time_utils.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/clinical_decorations.dart';
 import '../../widgets/creative_app_bar.dart';
@@ -124,11 +125,16 @@ class GroupeDetailView extends GetView<GroupeDetailController> {
                               const SizedBox(height: 4),
                               Row(
                                 children: [
-                                  StatusBadge.active(label: 'Atelier Clinique'.tr),
+                                  Flexible(
+                                    child: StatusBadge.active(label: 'Atelier Clinique'.tr),
+                                  ),
                                  const SizedBox(width: 8),
-                                  Text(
-                                    '${patientsList.length} ${patientsList.length > 1 ? 'membres'.tr : 'membre'.tr}',
-                                    style: AppTextStyles.iosFootnote,
+                                  Flexible(
+                                    child: Text(
+                                      '${patientsList.length} ${patientsList.length > 1 ? 'membres'.tr : 'membre'.tr}',
+                                      style: AppTextStyles.iosFootnote,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -181,7 +187,7 @@ class GroupeDetailView extends GetView<GroupeDetailController> {
                           size: 20,
                         ),
                         title: '${'Tous les'.tr} ${jour.toUpperCase()}',
-                       subtitle: '$debut – $fin',
+                       subtitle: '${TimeUtils.formatShortTime(debut)} – ${TimeUtils.formatShortTime(fin)}',
                      );
                     }),
                 ],

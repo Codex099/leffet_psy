@@ -78,21 +78,28 @@ class ConflictDialog {
                           size: 20,
                         ),
                         const SizedBox(width: 8),
-                        Text(
-                          'Raison du blocage'.tr,
-                          style: AppTextStyles.iosSubhead.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: const Color(0xFF92400E),
+                        Expanded(
+                          child: Text(
+                            'Raison du blocage'.tr,
+                            style: AppTextStyles.iosSubhead.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: const Color(0xFF92400E),
+                            ),
                           ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 8),
-                    Text(
-                      ErrorTranslator.translate(message),
-                      style: AppTextStyles.iosBody.copyWith(
-                        color: const Color(0xFF78350F),
-                        height: 1.4,
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxHeight: 240),
+                      child: SingleChildScrollView(
+                        child: Text(
+                          ErrorTranslator.translate(message),
+                          style: AppTextStyles.iosBody.copyWith(
+                            color: const Color(0xFF78350F),
+                            height: 1.4,
+                          ),
+                        ),
                       ),
                     ),
                   ],
@@ -169,9 +176,14 @@ class ConflictDialog {
               ),
               const SizedBox(height: 6),
               Text(
-                '$createdCount ${'séances générées avec succès.'.tr}',
+                createdCount > 0
+                    ? '$createdCount ${'séances générées avec succès.'.tr}'
+                    : 'Aucune séance générée : créneaux en conflit.'.tr,
+                textAlign: TextAlign.center,
                 style: AppTextStyles.iosBody.copyWith(
-                  color: const Color(0xFF16A34A),
+                  color: createdCount > 0
+                      ? const Color(0xFF16A34A)
+                      : const Color(0xFFDC2626),
                   fontWeight: FontWeight.w600,
                 ),
               ),

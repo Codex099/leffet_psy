@@ -71,6 +71,18 @@ class TimeUtils {
     return '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
   }
 
+  /// Raccourcit une heure "HH:mm:ss" en "HH:mm" pour l'affichage UI.
+  static String formatShortTime(String? timeStr) {
+    if (timeStr == null) return '';
+    final trimmed = timeStr.trim();
+    if (trimmed.isEmpty) return '';
+    final parts = trimmed.split(':');
+    if (parts.length >= 2) {
+      return '${parts[0].padLeft(2, '0')}:${parts[1].padLeft(2, '0')}';
+    }
+    return trimmed;
+  }
+
   /// Convertit une chaîne "HH:mm" en TimeOfDay
   static TimeOfDay parseTimeOfDay(
     String timeStr, {

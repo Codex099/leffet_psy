@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../controllers/agenda_controller.dart';
 import '../../models/agenda_session_item.dart';
 import '../../routes/app_routes.dart';
+import '../../utils/time_utils.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../widgets/app_bottom_nav.dart';
@@ -69,8 +70,8 @@ class AgendaView extends GetView<AgendaController> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     // Titre Mois Année
-                    Obx(
-                      () => InkWell(
+                    Flexible(
+                      child: InkWell(
                         onTap: () async {
                           final picked = await AppDatePicker.show(
                             context: context,
@@ -89,13 +90,18 @@ class AgendaView extends GetView<AgendaController> {
                             horizontal: 2,
                           ),
                           child: Row(
+                            mainAxisSize: MainAxisSize.min,
                             children: [
-                              Obx(
-                                () => Text(
-                                  controller.monthYearTitle,
-                                  style: AppTextStyles.iosTitle3.copyWith(
-                                    fontWeight: FontWeight.w800,
-                                    color: AppColors.primary,
+                              Flexible(
+                                child: Obx(
+                                  () => Text(
+                                    controller.monthYearTitle,
+                                    style: AppTextStyles.iosTitle3.copyWith(
+                                      fontWeight: FontWeight.w800,
+                                      color: AppColors.primary,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
                               ),
@@ -408,7 +414,7 @@ class AgendaView extends GetView<AgendaController> {
         ),
 
         // Liste des cartes de séance
-        ...daySessions.map((session) => _buildSessionCard(session)),
+        ...daySessions.map((session) => _buildSessionCard(context, session)),
       ],
     );
   }
@@ -451,11 +457,14 @@ class AgendaView extends GetView<AgendaController> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    controller.formatDayDate(day),
-                    style: AppTextStyles.iosSubhead.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.primary,
+                  Flexible(
+                    child: Text(
+                      controller.formatDayDate(day),
+                      style: AppTextStyles.iosSubhead.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.primary,
+                      ),
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -469,14 +478,15 @@ class AgendaView extends GetView<AgendaController> {
                 ],
               ),
             ),
-            ...sessions.map((session) => _buildSessionCard(session)),
+            ...sessions.map((session) => _buildSessionCard(context, session)),
           ],
         );
       }).toList(),
     );
   }
 
-  Widget _buildSessionCard(AgendaSessionItem session) {
+  Widget _buildSessionCard(BuildContext context, AgendaSessionItem session) {
+    final isAdmin = controller.isAdmin.value;
     return IosCard(
       margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
       children: [
@@ -502,7 +512,7 @@ class AgendaView extends GetView<AgendaController> {
                 ),
           title: session.title,
           subtitle:
-              '${session.heureDebut} - ${session.heureFin} • ${session.assignedEmployee.isNotEmpty ? "${'Assigné à'.tr} : ${session.assignedEmployee}" : "Non assigné".tr}${session.isGroupe && session.participants != null ? " • ${session.participants!.length} ${'participant(s)'.tr}" : ""}',
+              '${TimeUtils.formatShortTime(session.heureDebut)} - ${TimeUtils.formatShortTime(session.heureFin)} • ${session.assignedEmployee.isNotEmpty ? "${'Assigné à'.tr} : ${session.assignedEmployee}" : "Non assigné".tr}${session.isGroupe && session.participants != null ? " • ${session.participants!.length} ${'participant(s)'.tr}" : ""}',
           showChevron: true,
           trailing: _buildStatusBadge(session),
           onTap: () async {
@@ -515,8 +525,491 @@ class AgendaView extends GetView<AgendaController> {
             );
             if (res == true) controller.loadAgenda(forceRefresh: true);
           },
+          onLongPress: isAdmin
+              ? () {
+                  HapticFeedback.mediumImpact();
+                  _showAdminSessionActions(context, session);
+                }
+              : null,
         ),
       ],
+    );
+  }
+
+  void _showAdminSessionActions(
+    BuildContext context,
+    AgendaSessionItem session,
+  ) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => Container(
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+          boxShadow: AppColors.softShadow,
+        ),
+        padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
+        child: SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.border,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                session.title,
+                style: AppTextStyles.iosTitle3.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.textPrimary,
+                ),
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                '${session.date} • ${TimeUtils.formatShortTime(session.heureDebut)} - ${TimeUtils.formatShortTime(session.heureFin)}',
+                style: AppTextStyles.iosFootnote.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 18),
+              ListTile(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                tileColor: AppColors.primary.withValues(alpha: 0.08),
+                leading: const Icon(
+                  Icons.edit_calendar_rounded,
+                  color: AppColors.primary,
+                ),
+                title: Text(
+                  'Modifier la séance'.tr,
+                  style: AppTextStyles.iosHeadline.copyWith(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                subtitle: Text(
+                  'Changer date, horaire, statut ou praticien'.tr,
+                  style: AppTextStyles.iosCaption2.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _showEditSessionSheet(context, session);
+                },
+              ),
+              const SizedBox(height: 10),
+              ListTile(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                tileColor: AppColors.error.withValues(alpha: 0.08),
+                leading: const Icon(
+                  Icons.delete_outline_rounded,
+                  color: AppColors.error,
+                ),
+                title: Text(
+                  'Supprimer la séance'.tr,
+                  style: AppTextStyles.iosHeadline.copyWith(
+                    color: AppColors.error,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                subtitle: Text(
+                  'Retirer définitivement cette séance de l\'agenda'.tr,
+                  style: AppTextStyles.iosCaption2.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _confirmDeleteSession(context, session);
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showEditSessionSheet(
+    BuildContext context,
+    AgendaSessionItem session,
+  ) {
+    controller.loadEmployeesForEdit();
+    final editDate = session.date.obs;
+    final editDebut = TimeUtils.formatShortTime(session.heureDebut).obs;
+    final editFin = TimeUtils.formatShortTime(session.heureFin).obs;
+    final editStatut = session.statut.isNotEmpty ? session.statut.obs : 'prevue'.obs;
+    final Rx<dynamic> editEmployeId = Rx<dynamic>(session.employeId);
+
+    TimeOfDay parseTime(String hhmm) {
+      final parts = hhmm.split(':');
+      final h = parts.isNotEmpty ? int.tryParse(parts[0]) ?? 9 : 9;
+      final m = parts.length > 1 ? int.tryParse(parts[1]) ?? 0 : 0;
+      return TimeOfDay(hour: h.clamp(0, 23), minute: m.clamp(0, 59));
+    }
+
+    String formatTime(TimeOfDay t) =>
+        '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+        child: Container(
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+            boxShadow: AppColors.softShadow,
+          ),
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
+          child: SafeArea(
+            top: false,
+            child: SingleChildScrollView(
+              child: Obx(() {
+                final emps = controller.availableEmployees;
+                final hasEmpInList = editEmployeId.value != null &&
+                    emps.any((e) => e.id.toString() == editEmployeId.value.toString());
+                final validStatuts = ['prevue', 'faite', 'annulee', 'retardee'];
+                final currentStatut = validStatuts.contains(editStatut.value)
+                    ? editStatut.value
+                    : 'prevue';
+
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: AppColors.border,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Modifier la séance'.tr,
+                      style: AppTextStyles.iosTitle3.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textPrimary,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      session.title,
+                      style: AppTextStyles.iosFootnote.copyWith(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 18),
+
+                    // Date
+                    Text('Date'.tr, style: AppTextStyles.fieldLabel),
+                    const SizedBox(height: 6),
+                    InkWell(
+                      onTap: () async {
+                        final initial = DateTime.tryParse(editDate.value) ?? DateTime.now();
+                        final picked = await AppDatePicker.show(
+                          context: ctx,
+                          initialDate: initial,
+                          firstDate: DateTime(2020),
+                          lastDate: DateTime(2030),
+                        );
+                        if (picked != null) {
+                          editDate.value =
+                              '${picked.year}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}';
+                        }
+                      },
+                      borderRadius: BorderRadius.circular(14),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                        decoration: BoxDecoration(
+                          color: AppColors.fieldBackground,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: AppColors.border),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                editDate.value,
+                                style: AppTextStyles.bodyMedium,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            const Icon(Icons.calendar_today_rounded, size: 18, color: AppColors.primary),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+
+                    // Heures début / fin
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('Heure de début'.tr, style: AppTextStyles.fieldLabel),
+                              const SizedBox(height: 6),
+                              InkWell(
+                                onTap: () async {
+                                  final picked = await showTimePicker(
+                                    context: ctx,
+                                    initialTime: parseTime(editDebut.value),
+                                  );
+                                  if (picked != null) {
+                                    editDebut.value = formatTime(picked);
+                                  }
+                                },
+                                borderRadius: BorderRadius.circular(14),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.fieldBackground,
+                                    borderRadius: BorderRadius.circular(14),
+                                    border: Border.all(color: AppColors.border),
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          editDebut.value,
+                                          style: AppTextStyles.bodyMedium,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 4),
+                                      const Icon(Icons.access_time_rounded, size: 18, color: AppColors.primary),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('Heure de fin'.tr, style: AppTextStyles.fieldLabel),
+                              const SizedBox(height: 6),
+                              InkWell(
+                                onTap: () async {
+                                  final picked = await showTimePicker(
+                                    context: ctx,
+                                    initialTime: parseTime(editFin.value),
+                                  );
+                                  if (picked != null) {
+                                    editFin.value = formatTime(picked);
+                                  }
+                                },
+                                borderRadius: BorderRadius.circular(14),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.fieldBackground,
+                                    borderRadius: BorderRadius.circular(14),
+                                    border: Border.all(color: AppColors.border),
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          editFin.value,
+                                          style: AppTextStyles.bodyMedium,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 4),
+                                      const Icon(Icons.access_time_rounded, size: 18, color: AppColors.primary),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+
+                    // Statut
+                    Text('Statut'.tr, style: AppTextStyles.fieldLabel),
+                    const SizedBox(height: 6),
+                    DropdownButtonFormField<String>(
+                      isExpanded: true,
+                      initialValue: currentStatut,
+                      decoration: InputDecoration(
+                        filled: true,
+                        fillColor: AppColors.fieldBackground,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: const BorderSide(color: AppColors.border),
+                        ),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      ),
+                      items: [
+                        DropdownMenuItem(value: 'prevue', child: Text('Prévue'.tr)),
+                        DropdownMenuItem(value: 'faite', child: Text('Faite'.tr)),
+                        DropdownMenuItem(value: 'annulee', child: Text('Annulée'.tr)),
+                        DropdownMenuItem(value: 'retardee', child: Text('Retardée'.tr)),
+                      ],
+                      onChanged: (val) {
+                        if (val != null) editStatut.value = val;
+                      },
+                    ),
+                    const SizedBox(height: 14),
+
+                    // Praticien assigné
+                    if (emps.isNotEmpty) ...[
+                      Text('Praticien assigné'.tr, style: AppTextStyles.fieldLabel),
+                      const SizedBox(height: 6),
+                      DropdownButtonFormField<String?>(
+                        isExpanded: true,
+                        initialValue: hasEmpInList ? editEmployeId.value.toString() : null,
+                        decoration: InputDecoration(
+                          filled: true,
+                          fillColor: AppColors.fieldBackground,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: const BorderSide(color: AppColors.border),
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                        ),
+                        items: [
+                          DropdownMenuItem<String?>(
+                            value: null,
+                            child: Text('Non assigné'.tr),
+                          ),
+                          ...emps.map(
+                            (e) => DropdownMenuItem<String?>(
+                              value: e.id.toString(),
+                              child: Text(
+                                '${e.fullName} (${e.role.tr})',
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ),
+                        ],
+                        onChanged: (val) => editEmployeId.value = val,
+                      ),
+                      const SizedBox(height: 18),
+                    ],
+
+                    ElevatedButton(
+                      onPressed: controller.isMutatingSession.value
+                          ? null
+                          : () async {
+                              final ok = await controller.updateSession(
+                                session,
+                                date: editDate.value,
+                                heureDebut: editDebut.value,
+                                heureFin: editFin.value,
+                                statut: editStatut.value,
+                                employeId: editEmployeId.value,
+                              );
+                              if (ok && ctx.mounted) {
+                                Navigator.pop(ctx);
+                              }
+                            },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      child: controller.isMutatingSession.value
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : Text(
+                              'Enregistrer les modifications'.tr,
+                              style: const TextStyle(fontWeight: FontWeight.w700),
+                            ),
+                    ),
+                  ],
+                );
+              }),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _confirmDeleteSession(
+    BuildContext context,
+    AgendaSessionItem session,
+  ) {
+    Get.dialog(
+      AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text('Supprimer la séance ?'.tr),
+        content: Text(
+          '${'Voulez-vous vraiment supprimer cette séance'.tr} (${session.date} • ${TimeUtils.formatShortTime(session.heureDebut)} - ${TimeUtils.formatShortTime(session.heureFin)}) ? ${'Cette action est irréversible.'.tr}',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(),
+            child: Text('Annuler'.tr),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              Get.back();
+              await controller.deleteSession(session);
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.error,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+            child: Text('Supprimer'.tr),
+          ),
+        ],
+      ),
     );
   }
 

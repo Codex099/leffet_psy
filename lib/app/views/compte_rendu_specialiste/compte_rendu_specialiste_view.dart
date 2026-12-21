@@ -182,57 +182,66 @@ class CompteRenduSpecialisteView
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: controller.isGroupe.value
-                      ? AppColors.secondary.withValues(alpha: 0.15)
-                      : AppColors.primary.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      controller.isGroupe.value
-                          ? Icons.groups_rounded
-                          : Icons.person_rounded,
-                      size: 14,
-                      color: AppColors.primary,
-                    ),
-                    const SizedBox(width: 5),
-                    Text(
-                      controller.isGroupe.value
-                          ? 'Séance de Groupe'.tr
-                          : 'Consultation Individuelle'.tr,
-                      style: AppTextStyles.iosCaption1.copyWith(
-                        fontWeight: FontWeight.w700,
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: controller.isGroupe.value
+                        ? AppColors.secondary.withValues(alpha: 0.15)
+                        : AppColors.primary.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        controller.isGroupe.value
+                            ? Icons.groups_rounded
+                            : Icons.person_rounded,
+                        size: 14,
                         color: AppColors.primary,
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 5),
+                      Flexible(
+                        child: Text(
+                          controller.isGroupe.value
+                              ? 'Séance de Groupe'.tr
+                              : 'Consultation Individuelle'.tr,
+                          style: AppTextStyles.iosCaption1.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.primary,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
 
-              // Badge dynamique de statut / permission
-              if (!canEdit)
-                StatusBadge.custom(
-                  label: controller.isAdmin.value
-                      ? 'Consultation Direction'.tr
-                      : 'Lecture Seule'.tr,
-                  color: AppColors.secondary,
-                )
-              else if (isDone)
-                StatusBadge.active(label: 'Validé'.tr)
-              else
-                StatusBadge.pending(label: 'À rédiger'.tr),
-            ],
+                // Badge dynamique de statut / permission
+                if (!canEdit)
+                  StatusBadge.custom(
+                    label: controller.isAdmin.value
+                        ? 'Consultation Direction'.tr
+                        : 'Lecture Seule'.tr,
+                    color: AppColors.secondary,
+                  )
+                else if (isDone)
+                  StatusBadge.active(label: 'Validé'.tr)
+                else
+                  StatusBadge.pending(label: 'À rédiger'.tr),
+              ],
+            ),
           ),
           const SizedBox(height: 10),
           Text(
@@ -251,10 +260,12 @@ class CompteRenduSpecialisteView
                 color: AppColors.textSecondary,
               ),
               const SizedBox(width: 5),
-              Text(
-                controller.sessionDateTimeInfo,
-                style: AppTextStyles.iosSubhead.copyWith(
-                  color: AppColors.textSecondary,
+              Expanded(
+                child: Text(
+                  controller.sessionDateTimeInfo,
+                  style: AppTextStyles.iosSubhead.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ),
             ],
@@ -458,17 +469,23 @@ class CompteRenduSpecialisteView
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                '${"Participants de l'atelier".tr} (${controller.participants.length})',
-                style: AppTextStyles.iosHeadline.copyWith(
-                  color: AppColors.textPrimary,
-                  fontWeight: FontWeight.w700,
+              Expanded(
+                child: Text(
+                  '${"Participants de l'atelier".tr} (${controller.participants.length})',
+                  style: AppTextStyles.iosHeadline.copyWith(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
-              Text(
-                'Présence & Bilan individuel'.tr,
-                style: AppTextStyles.iosCaption1.copyWith(
-                  color: AppColors.textSecondary,
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  'Présence & Bilan individuel'.tr,
+                  style: AppTextStyles.iosCaption1.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                  textAlign: TextAlign.end,
                 ),
               ),
             ],
@@ -853,12 +870,7 @@ class CompteRenduSpecialisteView
                 const SizedBox(height: 6),
                 TextField(
                   readOnly: !canEdit,
-                  controller: TextEditingController(
-                    text: controller.rappelMessage.value,
-                  ),
-                  onChanged: canEdit
-                      ? (val) => controller.rappelMessage.value = val
-                      : null,
+                  controller: controller.rappelMessageController,
                   style: AppTextStyles.iosBody,
                   decoration: InputDecoration(
                     hintText:
@@ -934,13 +946,16 @@ class CompteRenduSpecialisteView
                                     color: AppColors.accentCoral,
                                   ),
                                   const SizedBox(width: 8),
-                                  Obx(
-                                    () => Text(
-                                      controller.rappelDate.value.isNotEmpty
-                                          ? controller.rappelDate.value
-                                          : 'Sélectionner date'.tr,
-                                      style: AppTextStyles.iosBody.copyWith(
-                                        fontWeight: FontWeight.w600,
+                                  Expanded(
+                                    child: Obx(
+                                      () => Text(
+                                        controller.rappelDate.value.isNotEmpty
+                                            ? controller.rappelDate.value
+                                            : 'Sélectionner date'.tr,
+                                        style: AppTextStyles.iosBody.copyWith(
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                        overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
                                   ),
@@ -1037,11 +1052,14 @@ class CompteRenduSpecialisteView
                 size: 20,
               ),
               const SizedBox(width: 8),
-              Text(
-                'Fermer la consultation'.tr,
-                style: AppTextStyles.iosHeadline.copyWith(
-                  color: AppColors.primary,
-                  fontWeight: FontWeight.w700,
+              Flexible(
+                child: Text(
+                  'Fermer la consultation'.tr,
+                  style: AppTextStyles.iosHeadline.copyWith(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
@@ -1078,13 +1096,16 @@ class CompteRenduSpecialisteView
                   size: 20,
                 ),
                 const SizedBox(width: 8),
-                Text(
-                  isDone
-                      ? 'Enregistrer les modifications'.tr
-                      : 'Valider & Enregistrer le Compte-Rendu'.tr,
-                  style: AppTextStyles.iosHeadline.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
+                Flexible(
+                  child: Text(
+                    isDone
+                        ? 'Enregistrer les modifications'.tr
+                        : 'Valider & Enregistrer le Compte-Rendu'.tr,
+                    style: AppTextStyles.iosHeadline.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                    ),
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ],

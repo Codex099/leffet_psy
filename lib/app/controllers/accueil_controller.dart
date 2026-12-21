@@ -213,7 +213,7 @@ class AccueilController extends GetxController {
       }
 
       prochainesSeances.value = todaySessions;
-      NotificationService.syncAgendaReminders(todaySessions);
+      NotificationService.syncAgendaReminders(todaySessions, replaceAll: false);
       seancesPrevuesCount.value = todaySessions.length;
       totalPatients.value = patientCount;
       alertesCount.value = 0;

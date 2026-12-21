@@ -421,12 +421,16 @@ class CalendrierView extends GetView<CalendrierController> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            controller.date.value.isEmpty
-                                ? 'Sélectionner la date'.tr
-                               : controller.date.value,
-                            style: AppTextStyles.fieldValue,
+                          Expanded(
+                            child: Text(
+                              controller.date.value.isEmpty
+                                  ? 'Sélectionner la date'.tr
+                                 : controller.date.value,
+                              style: AppTextStyles.fieldValue,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
+                          const SizedBox(width: 8),
                           const Icon(
                             Icons.calendar_month_rounded,
                             color: AppColors.primary,
@@ -441,11 +445,14 @@ class CalendrierView extends GetView<CalendrierController> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      'Rappel (jours avant)'.tr,
-                     style: AppTextStyles.fieldLabel,
+                    Expanded(
+                      child: Text(
+                        'Rappel (jours avant)'.tr,
+                       style: AppTextStyles.fieldLabel,
+                      ),
                     ),
                     Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         IconButton(
                           icon: const Icon(

@@ -9,6 +9,7 @@ import '../services/patient_service.dart';
 import '../services/parent_service.dart';
 import '../services/upload_service.dart';
 import '../utils/json_utils.dart';
+import '../widgets/app_date_picker.dart';
 import 'accueil_controller.dart';
 import 'patient_info_controller.dart';
 import 'patients_liste_controller.dart';
@@ -154,6 +155,8 @@ class EditPatientController extends GetxController {
       dateNaissance.value = patient.dateNaissance ?? '';
       sexe.value = patient.isFille ? 'Fille' : 'Garçon';
       photoUrl.value = patient.photo ?? '';
+      nombreFreresSoeursController.text = patient.nombreFreresSoeurs?.toString() ?? '';
+      ordreNaissanceController.text = patient.ordreNaissance?.toString() ?? '';
 
       // Charger le dossier médical si disponible
       try {
@@ -463,19 +466,23 @@ class EditPatientController extends GetxController {
           sexe.value.toLowerCase() == 'feminin' ||
           sexe.value.toLowerCase() == 'fille';
 
+      final cleanDateNaiss = normalizeArabicDigitsAndSeparators(dateNaissance.value);
+      final cleanFreres = normalizeArabicDigitsAndSeparators(nombreFreresSoeursController.text);
+      final cleanOrdre = normalizeArabicDigitsAndSeparators(ordreNaissanceController.text);
+      final freresVal = cleanFreres.isNotEmpty ? int.tryParse(cleanFreres) : null;
+      final ordreVal = cleanOrdre.isNotEmpty ? int.tryParse(cleanOrdre) : null;
+
       final data = <String, dynamic>{
         'nom': nomText,
         'prenom': prenomText,
-        if (dateNaissance.value.isNotEmpty) 'date_naissance': dateNaissance.value,
+        if (cleanDateNaiss.isNotEmpty) 'date_naissance': cleanDateNaiss,
         'sexe': isFeminin ? 'feminin' : 'masculin',
         if (photoUrl.value.isNotEmpty) ...{
           'photo': photoUrl.value,
           'photo_url': photoUrl.value,
         },
-        if (nombreFreresSoeursController.text.trim().isNotEmpty)
-          'nombre_freres_soeurs': int.tryParse(nombreFreresSoeursController.text.trim()),
-        if (ordreNaissanceController.text.trim().isNotEmpty)
-          'ordre_naissance': int.tryParse(ordreNaissanceController.text.trim()),
+        'nombre_freres_soeurs': ?freresVal,
+        'ordre_naissance': ?ordreVal,
       };
 
       PatientModel saved;
@@ -510,13 +517,14 @@ class EditPatientController extends GetxController {
     }
     try {
       if (!silent) status.value = 'loading';
+      final cleanDateCas = normalizeArabicDigitsAndSeparators(dateCas.value);
       final payload = <String, dynamic>{
         if (antecedentsMedicauxController.text.trim().isNotEmpty)
           'antecedents_medicaux': antecedentsMedicauxController.text.trim(),
         if (medicamentsPrisController.text.trim().isNotEmpty)
           'medicaments_pris': medicamentsPrisController.text.trim(),
-        if (dateCas.value.trim().isNotEmpty)
-          'date_cas': dateCas.value.trim(),
+        if (cleanDateCas.isNotEmpty)
+          'date_cas': cleanDateCas,
         if (naissanceController.text.trim().isNotEmpty)
           'naissance': naissanceController.text.trim(),
         if (developpementPsychomoteurController.text.trim().isNotEmpty)
@@ -543,6 +551,9 @@ class EditPatientController extends GetxController {
       return true;
     } catch (e) {
       status.value = 'success';
+      if (!silent) {
+        Get.snackbar('Erreur'.tr, e.toString(), snackPosition: SnackPosition.BOTTOM);
+      }
       if (advance) currentStep.value = 3;
       return false;
     }
@@ -612,7 +623,10 @@ class EditPatientController extends GetxController {
       final targetId = _savedPatientId ?? patientId;
       if (targetId != null) {
         // 2. Sauvegarder l'étape 2 (Dossier médical)
-        await _saveStep2(advance: false, silent: true);
+        final ok2 = await _saveStep2(advance: false, silent: false);
+        if (!ok2) {
+          debugPrint('[EditPatient] Avertissement: sauvegarde dossier médical échouée');
+        }
 
         // 3. Sauvegarder l'étape 3 (Parents / Tuteurs)
         await _saveStep3(advance: false, silent: true);
@@ -622,6 +636,7 @@ class EditPatientController extends GetxController {
       AppCacheManager.invalidateTag(CacheTags.dashboard);
       if (targetId != null) {
         AppCacheManager.invalidate(CacheKeys.patientInfo(targetId));
+        AppCacheManager.invalidate(CacheKeys.patientDossier(targetId));
       }
 
       try {

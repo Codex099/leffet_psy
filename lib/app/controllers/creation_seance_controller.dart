@@ -191,38 +191,38 @@ class CreationSeanceController extends GetxController {
 
     try {
       status.value = 'loading';
-     if (typeSeance.value == 'individuelle') {
-       if (selectedPatientId.value == null) {
+      if (typeSeance.value == 'individuelle') {
+        if (selectedPatientId.value == null) {
           Get.snackbar('Sélection requise', 'Veuillez sélectionner un patient.', snackPosition: SnackPosition.BOTTOM);
-         status.value = 'success';
-         return;
+          status.value = 'success';
+          return;
         }
 
         final payload = {
           'patient_id': selectedPatientId.value,
-         'date': date.value,
-         'heure_debut': heureDebut.value,
-         'heure_fin': heureFin.value,
-         'statut': 'prevue',
-         if (selectedEmployeeIds.isNotEmpty) 'employe_ids': selectedEmployeeIds.toList(),
-       };
+          'date': date.value,
+          'heure_debut': heureDebut.value,
+          'heure_fin': heureFin.value,
+          'statut': 'prevue',
+          if (selectedEmployeeIds.isNotEmpty) 'employe_ids': selectedEmployeeIds.toList(),
+        };
 
         await _seanceService.createSeance(payload);
       } else {
         if (selectedGroupeId.value == null) {
           Get.snackbar('Sélection requise', 'Veuillez sélectionner un groupe.', snackPosition: SnackPosition.BOTTOM);
-         status.value = 'success';
-         return;
+          status.value = 'success';
+          return;
         }
 
         final payload = {
           'groupe_id': selectedGroupeId.value,
-         'date': date.value,
-         'heure_debut': heureDebut.value,
-         'heure_fin': heureFin.value,
-         'statut': 'prevue',
-         if (selectedEmployeeIds.isNotEmpty) 'employe_id': selectedEmployeeIds.first,
-       };
+          'date': date.value,
+          'heure_debut': heureDebut.value,
+          'heure_fin': heureFin.value,
+          'statut': 'prevue',
+          if (selectedEmployeeIds.isNotEmpty) 'employe_id': selectedEmployeeIds.first,
+        };
 
         await _seanceGroupeService.createSeanceGroupe(payload);
       }
@@ -273,7 +273,7 @@ class CreationSeanceController extends GetxController {
       AppCacheManager.invalidateTag(CacheTags.dashboard);
 
       status.value = 'success';
-     try {
+      try {
         if (Get.isRegistered<AgendaController>()) {
           Get.find<AgendaController>().loadAgenda(forceRefresh: true);
         }
@@ -289,18 +289,20 @@ class CreationSeanceController extends GetxController {
     } catch (e) {
       status.value = 'success';
       String errorMsg = e.toString();
+      int? statusCode;
       if (e is DioException) {
+        statusCode = e.response?.statusCode;
         final detail = e.response?.data is Map
             ? e.response?.data['detail']
             : null;
-        if (detail is String) {
+        if (detail is String && detail.isNotEmpty) {
           errorMsg = detail;
         } else if (e.message != null && e.message!.isNotEmpty) {
           errorMsg = e.message!;
         }
       }
 
-      if (errorMsg.contains('Conflit d\'horaires')) {
+      if (statusCode == 409 || errorMsg.contains('Conflit')) {
         ConflictDialog.show(
           title: 'Créneau indisponible'.tr,
           message: errorMsg,

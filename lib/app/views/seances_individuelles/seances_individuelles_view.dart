@@ -13,6 +13,7 @@ import '../../widgets/creative_app_bar.dart';
 import '../../widgets/ios_card.dart';
 import '../../widgets/ios_segmented_control.dart';
 import '../../widgets/patient_avatar.dart';
+import '../../widgets/searchable_picker.dart';
 import '../../widgets/state_placeholder.dart';
 import '../../utils/time_utils.dart';
 import '../../utils/app_dialogs.dart';
@@ -428,7 +429,7 @@ class SeancesIndividuellesView extends GetView<SeancesIndividuellesController> {
                           ),
                         ),
                         title: Text(
-                          '${s.date} · ${s.heureDebut} - ${s.heureFin}',
+                          '${s.date} · ${TimeUtils.formatShortTime(s.heureDebut)} - ${TimeUtils.formatShortTime(s.heureFin)}',
                          style: AppTextStyles.iosSubhead.copyWith(
                             fontWeight: FontWeight.w700,
                           ),
@@ -1107,7 +1108,41 @@ class SeancesIndividuellesView extends GetView<SeancesIndividuellesController> {
                 ),
                 const SizedBox(height: 16),
 
-                // 2. Type de Créneau (Fixe vs Ponctuel par jour)
+                // 2. Psychologue assigné
+                Obx(() {
+                  if (controller.allEmployees.isEmpty) {
+                    return const SizedBox.shrink();
+                  }
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SearchablePickerField<dynamic>(
+                        label: 'Psychologue assigné'.tr,
+                        hintText:
+                            'Rechercher et sélectionner le praticien...'.tr,
+                        title: 'Sélectionner les Praticiens'.tr,
+                        isMultiSelect: true,
+                        leadingIcon: Icons.badge_outlined,
+                        selectedValues:
+                            controller.selectedEmployeeIds.toList(),
+                        items: controller.allEmployees.map((emp) {
+                          return SearchableItem<dynamic>(
+                            value: emp.id,
+                            label: emp.fullName,
+                            subtitle: emp.roleLabel,
+                            initials: emp.initials,
+                          );
+                        }).toList(),
+                        onMultiChanged: (vals) {
+                          controller.selectedEmployeeIds.assignAll(vals);
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+                  );
+                }),
+
+                // 3. Type de Créneau (Fixe vs Ponctuel par jour)
                 Text(
                   'Type d\'horaires'.tr,
                  style: AppTextStyles.iosCaption1.copyWith(
@@ -1498,12 +1533,15 @@ class SeancesIndividuellesView extends GetView<SeancesIndividuellesController> {
                                               color: AppColors.primary,
                                             ),
                                             const SizedBox(width: 6),
-                                            Text(
-                                              '${'Début :'.tr} $start',
-                                             style: AppTextStyles.iosCaption1
-                                                  .copyWith(
-                                                    fontWeight: FontWeight.w700,
-                                                  ),
+                                            Flexible(
+                                              child: Text(
+                                                '${'Début :'.tr} ${TimeUtils.formatShortTime(start)}',
+                                                style: AppTextStyles.iosCaption1
+                                                    .copyWith(
+                                                      fontWeight: FontWeight.w700,
+                                                    ),
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
                                             ),
                                           ],
                                         ),
@@ -1566,12 +1604,15 @@ class SeancesIndividuellesView extends GetView<SeancesIndividuellesController> {
                                               color: AppColors.secondary,
                                             ),
                                             const SizedBox(width: 6),
-                                            Text(
-                                              '${'Fin :'.tr} $end',
-                                             style: AppTextStyles.iosCaption1
-                                                  .copyWith(
-                                                    fontWeight: FontWeight.w700,
-                                                  ),
+                                            Flexible(
+                                              child: Text(
+                                                '${'Fin :'.tr} ${TimeUtils.formatShortTime(end)}',
+                                                style: AppTextStyles.iosCaption1
+                                                    .copyWith(
+                                                      fontWeight: FontWeight.w700,
+                                                    ),
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
                                             ),
                                           ],
                                         ),
@@ -1587,13 +1628,53 @@ class SeancesIndividuellesView extends GetView<SeancesIndividuellesController> {
                     ],
                   );
                 }),
-                const SizedBox(height: 24),
+                const SizedBox(height: 14),
+
+                // Mode Créneaux automatiques ON/OFF
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.fieldBackground,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: AppColors.border, width: 0.8),
+                  ),
+                  child: Obx(
+                    () => SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        'Créneaux automatiques'.tr,
+                        style: AppTextStyles.iosSubhead.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      subtitle: Text(
+                        controller.creneauxAutomatiques.value
+                            ? 'Génère 4 semaines et renouvelle automatiquement.'.tr
+                            : 'Mode manuel : génère 4 semaines sans renouvellement auto.'.tr,
+                        style: AppTextStyles.iosCaption2.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      value: controller.creneauxAutomatiques.value,
+                      activeThumbColor: AppColors.primary,
+                      onChanged: (v) =>
+                          controller.creneauxAutomatiques.value = v,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
 
                 // Bouton Enregistrer & Générer
                 BouncyTap(
                   onTap: () async {
-                    final ok = await controller.enregistrerCreneauRecurrent();
-                    if (ok) Get.back();
+                    await controller.enregistrerCreneauRecurrent(
+                      onCloseSheet: () {
+                        if (ctx.mounted) Navigator.of(ctx).pop();
+                      },
+                    );
                   },
                   child: Container(
                     width: double.infinity,

@@ -38,7 +38,7 @@ class AccueilView extends GetView<AccueilController> {
           LanguageService.currentLocale.value;
           final isRefreshing = controller.isRefreshing.value;
           return CreativeAppBar(
-            title: 'Cabinet PsyCare'.tr,
+            title: 'Cabinet Leffet Psy'.tr,
             subtitle: 'Tableau de bord clinique'.tr,
             showBackButton: false,
             actions: [
@@ -52,21 +52,30 @@ class AccueilView extends GetView<AccueilController> {
                     shape: BoxShape.circle,
                     boxShadow: AppColors.softShadow,
                   ),
-                  child: isRefreshing
-                      ? const SizedBox(
-                          width: 19,
-                          height: 19,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            valueColor:
-                                AlwaysStoppedAnimation<Color>(Colors.white),
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 220),
+                    transitionBuilder: (child, anim) => ScaleTransition(
+                      scale: anim,
+                      child: child,
+                    ),
+                    child: isRefreshing
+                        ? const SizedBox(
+                            key: ValueKey('refreshing'),
+                            width: 19,
+                            height: 19,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              valueColor:
+                                  AlwaysStoppedAnimation<Color>(Colors.white),
+                            ),
+                          )
+                        : const Icon(
+                            Icons.refresh_rounded,
+                            key: ValueKey('idle'),
+                            size: 19,
+                            color: Colors.white,
                           ),
-                        )
-                      : const Icon(
-                          Icons.refresh_rounded,
-                          size: 19,
-                          color: Colors.white,
-                        ),
+                  ),
                 ),
               ),
             ],
@@ -338,121 +347,136 @@ class AccueilView extends GetView<AccueilController> {
               ),
             ),
             if (isAdmin) ...[
-              Row(
-                children: [
-                  Expanded(
-                    child: _quickAction(
-                      label: 'Nouveau Patient'.tr,
-                      icon: Icons.person_add_rounded,
-                      gradient: AppColors.primaryLogoGradient,
-                      glowColor: const Color(0xFF032B45),
-                      onTap: () async {
-                        final res = await Get.toNamed(AppRoutes.editPatient);
-                        if (res == true) controller.loadDashboard();
-                      },
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: _quickAction(
+                        label: 'Nouveau Patient'.tr,
+                        subtitle: 'Créer un dossier'.tr,
+                        icon: Icons.person_add_rounded,
+                        accentColor: AppColors.primary,
+                        onTap: () async {
+                          final res = await Get.toNamed(AppRoutes.editPatient);
+                          if (res == true) controller.loadDashboard();
+                        },
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _quickAction(
-                      label: 'Planifier Séance'.tr,
-                      icon: Icons.calendar_month_rounded,
-                      gradient: AppColors.secondaryLogoGradient,
-                      glowColor: const Color(0xFF064973),
-                      onTap: () async {
-                        final res = await Get.toNamed(AppRoutes.creationSeance);
-                        if (res == true) controller.loadDashboard();
-                      },
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _quickAction(
+                        label: 'Planifier Séance'.tr,
+                        subtitle: 'Ajouter à l\'agenda'.tr,
+                        icon: Icons.calendar_month_rounded,
+                        accentColor: AppColors.primaryXLight,
+                        onTap: () async {
+                          final res =
+                              await Get.toNamed(AppRoutes.creationSeance);
+                          if (res == true) controller.loadDashboard();
+                        },
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: _quickAction(
-                      label: 'Nouvelle Tâche'.tr,
-                      icon: Icons.task_alt_rounded,
-                      gradient: AppColors.coralLogoGradient,
-                      glowColor: const Color(0xFFA62929),
-                      onTap: () async {
-                        final res = await Get.toNamed(AppRoutes.detailTache);
-                        if (res == true) controller.loadDashboard();
-                      },
+              const SizedBox(height: 12),
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: _quickAction(
+                        label: 'Nouvelle Tâche'.tr,
+                        subtitle: 'Action Clinique'.tr,
+                        icon: Icons.task_alt_rounded,
+                        accentColor: AppColors.accentCoral,
+                        onTap: () async {
+                          final res = await Get.toNamed(AppRoutes.detailTache);
+                          if (res == true) controller.loadDashboard();
+                        },
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _quickAction(
-                      label: 'Nouveau Groupe'.tr,
-                      icon: Icons.groups_rounded,
-                      gradient: AppColors.coralSoftLogoGradient,
-                      glowColor: const Color(0xFFD93636),
-                      onTap: () async {
-                        final res = await Get.toNamed(AppRoutes.editGroupe);
-                        if (res == true) controller.loadDashboard();
-                      },
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _quickAction(
+                        label: 'Nouveau Groupe'.tr,
+                        subtitle: 'Atelier Collectif'.tr,
+                        icon: Icons.groups_rounded,
+                        accentColor: AppColors.success,
+                        onTap: () async {
+                          final res = await Get.toNamed(AppRoutes.editGroupe);
+                          if (res == true) controller.loadDashboard();
+                        },
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ] else ...[
-              Row(
-                children: [
-                  Expanded(
-                    child: _quickAction(
-                      label: 'Planifier Séance'.tr,
-                      icon: Icons.calendar_month_rounded,
-                      gradient: AppColors.secondaryLogoGradient,
-                      glowColor: const Color(0xFF064973),
-                      onTap: () async {
-                        final res = await Get.toNamed(AppRoutes.creationSeance);
-                        if (res == true) controller.loadDashboard();
-                      },
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: _quickAction(
+                        label: 'Planifier Séance'.tr,
+                        subtitle: 'Ajouter à l\'agenda'.tr,
+                        icon: Icons.calendar_month_rounded,
+                        accentColor: AppColors.primaryXLight,
+                        onTap: () async {
+                          final res =
+                              await Get.toNamed(AppRoutes.creationSeance);
+                          if (res == true) controller.loadDashboard();
+                        },
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _quickAction(
-                      label: 'Comptes-Rendus'.tr,
-                      icon: Icons.description_rounded,
-                      gradient: AppColors.primaryLogoGradient,
-                      glowColor: const Color(0xFF032B45),
-                      onTap: () async {
-                        final res = await Get.toNamed(AppRoutes.compteRenduHub);
-                        if (res == true) controller.loadDashboard();
-                      },
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _quickAction(
+                        label: 'Comptes-Rendus'.tr,
+                        subtitle: 'Bilans et suivis'.tr,
+                        icon: Icons.description_rounded,
+                        accentColor: AppColors.primary,
+                        onTap: () async {
+                          final res =
+                              await Get.toNamed(AppRoutes.compteRenduHub);
+                          if (res == true) controller.loadDashboard();
+                        },
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: _quickAction(
-                      label: 'Nouvelle Tâche'.tr,
-                      icon: Icons.task_alt_rounded,
-                      gradient: AppColors.coralLogoGradient,
-                      glowColor: const Color(0xFFA62929),
-                      onTap: () async {
-                        final res = await Get.toNamed(AppRoutes.detailTache);
-                        if (res == true) controller.loadDashboard();
-                      },
+              const SizedBox(height: 12),
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: _quickAction(
+                        label: 'Nouvelle Tâche'.tr,
+                        subtitle: 'Action Clinique'.tr,
+                        icon: Icons.task_alt_rounded,
+                        accentColor: AppColors.accentCoral,
+                        onTap: () async {
+                          final res = await Get.toNamed(AppRoutes.detailTache);
+                          if (res == true) controller.loadDashboard();
+                        },
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _quickAction(
-                      label: 'Mes Patients'.tr,
-                      icon: Icons.people_alt_rounded,
-                      gradient: AppColors.coralSoftLogoGradient,
-                      glowColor: const Color(0xFFD93636),
-                      onTap: () => Get.toNamed(AppRoutes.patientsListe),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _quickAction(
+                        label: 'Mes Patients'.tr,
+                        subtitle: 'Dossiers suivis'.tr,
+                        icon: Icons.people_alt_rounded,
+                        accentColor: AppColors.success,
+                        onTap: () => Get.toNamed(AppRoutes.patientsListe),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           ],
@@ -506,7 +530,14 @@ class AccueilView extends GetView<AccueilController> {
                   Icons.psychology_rounded,
                   color: Colors.white,
                   size: 26,
-                ),
+                )
+                    .animate(onPlay: (c) => c.repeat(reverse: true))
+                    .scaleXY(
+                      begin: 0.96,
+                      end: 1.08,
+                      duration: 1800.ms,
+                      curve: Curves.easeInOut,
+                    ),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -551,52 +582,135 @@ class AccueilView extends GetView<AccueilController> {
 
   Widget _quickAction({
     required String label,
+    required String subtitle,
     required IconData icon,
-    required Gradient gradient,
-    required Color glowColor,
+    required Color accentColor,
     required VoidCallback onTap,
   }) {
     return BouncyTap(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          gradient: gradient,
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Colors.white,
+              Color.lerp(Colors.white, accentColor, 0.055)!,
+            ],
+          ),
           borderRadius: BorderRadius.circular(22),
+          border: Border.all(
+            color: accentColor.withValues(alpha: 0.16),
+            width: 1.0,
+          ),
           boxShadow: [
             BoxShadow(
-              color: glowColor.withValues(alpha: 0.32),
+              color: accentColor.withValues(alpha: 0.08),
               blurRadius: 18,
-              offset: const Offset(0, 7),
+              offset: const Offset(0, 6),
+            ),
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.025),
+              blurRadius: 6,
+              offset: const Offset(0, 2),
             ),
           ],
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.22),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.35),
-                  width: 0.8,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(22),
+          child: Stack(
+            children: [
+              // Halo décoratif discret
+              Positioned(
+                top: -22,
+                right: -22,
+                child: Container(
+                  width: 78,
+                  height: 78,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: accentColor.withValues(alpha: 0.06),
+                  ),
                 ),
               ),
-              child: Icon(icon, color: Colors.white, size: 20),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              label,
-              style: AppTextStyles.iosFootnote.copyWith(
-                color: Colors.white,
-                fontWeight: FontWeight.w700,
-                fontSize: 13.5,
-                letterSpacing: 0.1,
+              Padding(
+                padding: const EdgeInsets.all(15),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: accentColor.withValues(alpha: 0.11),
+                            borderRadius: BorderRadius.circular(13),
+                            border: Border.all(
+                              color: accentColor.withValues(alpha: 0.18),
+                              width: 0.8,
+                            ),
+                          ),
+                          child: Icon(icon, color: accentColor, size: 20)
+                              .animate(delay: 180.ms)
+                              .scale(
+                                begin: const Offset(0.7, 0.7),
+                                duration: 420.ms,
+                                curve: Curves.easeOutBack,
+                              ),
+                        ),
+                        Container(
+                          width: 26,
+                          height: 26,
+                          decoration: BoxDecoration(
+                            color: accentColor.withValues(alpha: 0.08),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.north_east_rounded,
+                            size: 13,
+                            color: accentColor.withValues(alpha: 0.78),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          label,
+                          style: AppTextStyles.iosSubhead.copyWith(
+                            color: AppColors.textPrimary,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 14.5,
+                            letterSpacing: -0.2,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          subtitle,
+                          style: AppTextStyles.iosCaption2.copyWith(
+                            color: AppColors.textTertiary,
+                            fontWeight: FontWeight.w500,
+                            letterSpacing: 0.0,
+                            fontSize: 11.5,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -607,28 +721,31 @@ class AccueilView extends GetView<AccueilController> {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Obx(
-        () => Row(
-          children: [
-            Expanded(
-              child: _metricCard(
-                title: 'Séances aujourd\'hui'.tr,
-                value: controller.seancesPrevuesCount.value,
-                icon: Icons.calendar_today_rounded,
-                gradient: AppColors.primaryLogoGradient,
-                onTap: () => Get.toNamed(AppRoutes.agenda),
+        () => IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: _metricCard(
+                  title: 'Séances aujourd\'hui'.tr,
+                  value: controller.seancesPrevuesCount.value,
+                  icon: Icons.calendar_today_rounded,
+                  accentColor: AppColors.primary,
+                  onTap: () => Get.toNamed(AppRoutes.agenda),
+                ),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _metricCard(
-                title: 'Patients suivis'.tr,
-                value: controller.totalPatients.value,
-                icon: Icons.people_alt_rounded,
-                gradient: AppColors.secondaryLogoGradient,
-                onTap: () => Get.toNamed(AppRoutes.patientsListe),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _metricCard(
+                  title: 'Patients suivis'.tr,
+                  value: controller.totalPatients.value,
+                  icon: Icons.people_alt_rounded,
+                  accentColor: AppColors.primaryXLight,
+                  onTap: () => Get.toNamed(AppRoutes.patientsListe),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -638,67 +755,86 @@ class AccueilView extends GetView<AccueilController> {
     required String title,
     required int value,
     required IconData icon,
-    required Gradient gradient,
+    required Color accentColor,
     required VoidCallback onTap,
   }) {
     return BouncyTap(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: AppColors.borderLight, width: 0.6),
+          border: Border.all(
+            color: accentColor.withValues(alpha: 0.14),
+            width: 1.0,
+          ),
           boxShadow: AppColors.cardShadow,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Container(
-                  padding: const EdgeInsets.all(8),
+                  width: 38,
+                  height: 38,
                   decoration: BoxDecoration(
-                    gradient: gradient,
+                    color: accentColor.withValues(alpha: 0.10),
                     borderRadius: BorderRadius.circular(12),
-                    boxShadow: [
-                      BoxShadow(
-                        color:
-                            (gradient is LinearGradient
-                                    ? gradient.colors.first
-                                    : AppColors.primary)
-                                .withValues(alpha: 0.28),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
                   ),
-                  child: Icon(icon, color: Colors.white, size: 18),
+                  child: Icon(icon, color: accentColor, size: 19)
+                      .animate(delay: 240.ms)
+                      .scale(
+                        begin: const Offset(0.7, 0.7),
+                        duration: 420.ms,
+                        curve: Curves.easeOutBack,
+                      ),
                 ),
-                const Icon(
-                  Icons.arrow_forward_ios_rounded,
-                  size: 12,
-                  color: AppColors.textHint,
+                Container(
+                  width: 26,
+                  height: 26,
+                  decoration: const BoxDecoration(
+                    color: AppColors.fieldBackground,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 11,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ],
             ),
             const SizedBox(height: 14),
-            AnimatedCounter(
-              value: value,
-              style: AppTextStyles.iosTitle1.copyWith(
-                color: AppColors.textPrimary,
-                fontWeight: FontWeight.w800,
-                fontSize: 28,
-              ),
-            ),
-            const SizedBox(height: 3),
-            Text(
-              title,
-              style: AppTextStyles.iosFootnote.copyWith(
-                color: AppColors.textSecondary,
-                fontWeight: FontWeight.w500,
-              ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AnimatedCounter(
+                  value: value,
+                  style: AppTextStyles.iosTitle1.copyWith(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 30,
+                    letterSpacing: -0.8,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  title,
+                  style: AppTextStyles.iosFootnote.copyWith(
+                    color: AppColors.textSecondary,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 12.5,
+                    height: 1.25,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
             ),
           ],
         ),
@@ -716,30 +852,37 @@ class AccueilView extends GetView<AccueilController> {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.borderLight, width: 0.6),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(
+              color: AppColors.primary.withValues(alpha: 0.14),
+              width: 1.0,
+            ),
             boxShadow: AppColors.cardShadow,
           ),
           child: Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(11),
+                width: 46,
+                height: 46,
                 decoration: BoxDecoration(
-                  gradient: AppColors.primaryLogoGradient,
+                  color: AppColors.primary.withValues(alpha: 0.10),
                   borderRadius: BorderRadius.circular(14),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF6366F1).withValues(alpha: 0.35),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
+                  border: Border.all(
+                    color: AppColors.primary.withValues(alpha: 0.16),
+                    width: 0.8,
+                  ),
                 ),
                 child: const Icon(
                   Icons.assignment_turned_in_rounded,
-                  color: Colors.white,
+                  color: AppColors.primary,
                   size: 22,
-                ),
+                )
+                    .animate(delay: 300.ms)
+                    .scale(
+                      begin: const Offset(0.72, 0.72),
+                      duration: 450.ms,
+                      curve: Curves.easeOutBack,
+                    ),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -748,30 +891,38 @@ class AccueilView extends GetView<AccueilController> {
                   children: [
                     Text(
                       'Espace Comptes-Rendus'.tr,
-                     style: AppTextStyles.iosHeadline.copyWith(
+                      style: AppTextStyles.iosHeadline.copyWith(
                         fontWeight: FontWeight.w700,
+                        fontSize: 15.5,
                         color: AppColors.textPrimary,
                       ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 3),
                     Text(
                       'Bilans cliniques & rappels de suivi'.tr,
-                     style: AppTextStyles.iosFootnote.copyWith(
+                      style: AppTextStyles.iosFootnote.copyWith(
+                        fontSize: 12.5,
                         color: AppColors.textSecondary,
                       ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ],
                 ),
               ),
+              const SizedBox(width: 8),
               Container(
-                padding: const EdgeInsets.all(6),
+                width: 30,
+                height: 30,
                 decoration: const BoxDecoration(
                   color: AppColors.fieldBackground,
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
                   Icons.chevron_right_rounded,
-                  color: AppColors.textSecondary,
+                  color: AppColors.primary,
                   size: 18,
                 ),
               ),
@@ -840,9 +991,7 @@ class AccueilView extends GetView<AccueilController> {
                         borderRadius: BorderRadius.circular(22),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(
-                              0xFF7C3AED,
-                            ).withValues(alpha: 0.35),
+                            color: AppColors.primary.withValues(alpha: 0.25),
                             blurRadius: 14,
                             offset: const Offset(0, 5),
                           ),
@@ -873,9 +1022,7 @@ class AccueilView extends GetView<AccueilController> {
                         borderRadius: BorderRadius.circular(14),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(
-                              0xFFD97706,
-                            ).withValues(alpha: 0.30),
+                            color: AppColors.accentCoral.withValues(alpha: 0.22),
                             blurRadius: 10,
                             offset: const Offset(0, 3),
                           ),

@@ -262,18 +262,25 @@ class PlanTherapeutiqueView extends GetView<PlanTherapeutiqueController> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    '\u200E${(plan.progression * 100).toInt()}%\u200E ${'accompli'.tr}',
-                    style: AppTextStyles.bodySmall.copyWith(
-                      color: AppColors.textSecondary,
-                      fontWeight: FontWeight.w600,
+                  Flexible(
+                    child: Text(
+                      '\u200E${(plan.progression * 100).toInt()}%\u200E ${'accompli'.tr}',
+                      style: AppTextStyles.bodySmall.copyWith(
+                        color: AppColors.textSecondary,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
-                  if (hasSousEtapes)
-                    Text(
-                      '${'séances au total'.tr} : \u200E${plan.totalSousEtapes}\u200E',
-                      style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
+                  if (hasSousEtapes) ...[
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        '${'séances au total'.tr} : \u200E${plan.totalSousEtapes}\u200E',
+                        style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
+                        textAlign: TextAlign.end,
+                      ),
                     ),
+                  ],
                 ],
               ),
               const Divider(height: 24),
@@ -283,6 +290,7 @@ class PlanTherapeutiqueView extends GetView<PlanTherapeutiqueController> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       const Icon(Icons.person_pin_rounded, size: 18, color: AppColors.primary),
                       const SizedBox(width: 6),
@@ -295,16 +303,19 @@ class PlanTherapeutiqueView extends GetView<PlanTherapeutiqueController> {
                       ),
                     ],
                   ),
-                  _buildEmployeeBadge(
-                    name: plan.assigneNom,
-                    role: plan.assigneRole,
-                    emptyLabel: 'Assigner référent'.tr,
-                    onTap: () => _showAssignDialog(
-                      context,
-                      level: 'plan',
-                      planId: plan.id,
-                      targetTitle: plan.titre,
-                      currentAssigneeId: plan.assigneA,
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: _buildEmployeeBadge(
+                      name: plan.assigneNom,
+                      role: plan.assigneRole,
+                      emptyLabel: 'Assigner référent'.tr,
+                      onTap: () => _showAssignDialog(
+                        context,
+                        level: 'plan',
+                        planId: plan.id,
+                        targetTitle: plan.titre,
+                        currentAssigneeId: plan.assigneA,
+                      ),
                     ),
                   ),
                 ],
@@ -957,6 +968,7 @@ class PlanTherapeutiqueView extends GetView<PlanTherapeutiqueController> {
               const SizedBox(height: 14),
               Obx(
                 () => DropdownButtonFormField<String>(
+                  isExpanded: true,
                   decoration: InputDecoration(labelText: 'Statut'.tr),
                   initialValue: controller.statutPlan.value,
                   items: [
@@ -1097,7 +1109,7 @@ class PlanTherapeutiqueView extends GetView<PlanTherapeutiqueController> {
     SousEtapePlanTherapeutiqueModel? existing,
   ]) {
     final nextOrdre = (etape.sousEtapes?.length ?? 0) + 1;
-    controller.sousEtapeTitreController.text = existing?.titre ?? 'Séance $nextOrdre'.tr;
+    controller.sousEtapeTitreController.text = existing?.titre ?? '${'Séance'.tr} $nextOrdre';
     controller.sousEtapeDescController.text = existing?.description ?? '';
     controller.statutSousEtape.value = existing?.statut ?? 'a_faire';
     controller.assigneSousEtapeEmployeeId.value = existing?.assigneA ?? etape.assigneA ?? plan.assigneA;
@@ -1323,7 +1335,7 @@ class PlanTherapeutiqueView extends GetView<PlanTherapeutiqueController> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text('Supprimer le plan ?'.tr),
         content: Text(
-          'Voulez-vous vraiment supprimer "${plan.titre}" ainsi que toutes ses étapes et séances associées ? Cette action est irréversible.'.tr,
+          '${'Voulez-vous vraiment supprimer'.tr} "${plan.titre}" ${'ainsi que toutes ses étapes et séances associées ? Cette action est irréversible.'.tr}',
         ),
         actions: [
           TextButton(onPressed: () => Get.back(), child: Text('Annuler'.tr)),
@@ -1422,6 +1434,7 @@ class PlanTherapeutiqueView extends GetView<PlanTherapeutiqueController> {
               const SizedBox(height: 6),
               Obx(
                 () => DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: selectedPriority.value,
                   decoration: InputDecoration(
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),

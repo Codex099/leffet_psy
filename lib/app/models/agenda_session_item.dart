@@ -22,6 +22,7 @@ class AgendaSessionItem {
   final Map<String, dynamic>? rawPatient;
   final Map<String, dynamic>? rawGroupe;
   final String assignedEmployee;
+  final dynamic employeId;
   final String? descriptionEtat;
 
   bool get hasReport =>
@@ -41,6 +42,7 @@ class AgendaSessionItem {
     required this.statutLabel,
     required this.initials,
     required this.assignedEmployee,
+    this.employeId,
     this.descriptionEtat,
     this.photoUrl,
     this.patientId,
@@ -74,6 +76,9 @@ class AgendaSessionItem {
       statutLabel: seance.statutLabel,
       initials: fullName.isNotEmpty ? fullName[0].toUpperCase() : 'P',
       assignedEmployee: assigned,
+      employeId: seance.employeIds.isNotEmpty
+          ? seance.employeIds.first
+          : seance.employe?['id'],
       photoUrl: seance.photoUrl,
       patientId: seance.patientId,
       rawPatient: seance.patient,
@@ -105,6 +110,7 @@ class AgendaSessionItem {
       statutLabel: 'Groupe'.tr,
       initials: 'G',
       assignedEmployee: assigned,
+      employeId: seance.employeId ?? seance.employe?['id'],
       groupeId: seance.groupeId,
       participants: seance.participants,
       rawGroupe: seance.groupe,
@@ -126,6 +132,7 @@ class AgendaSessionItem {
         'statutLabel': statutLabel,
         'initials': initials,
         'assignedEmployee': assignedEmployee,
+        if (employeId != null) 'employeId': employeId,
         if (descriptionEtat != null) 'descriptionEtat': descriptionEtat,
         if (photoUrl != null) 'photoUrl': photoUrl,
         if (patientId != null) 'patientId': patientId,
@@ -146,6 +153,7 @@ class AgendaSessionItem {
       statutLabel: json['statutLabel'] as String? ?? '',
       initials: json['initials'] as String? ?? '',
       assignedEmployee: json['assignedEmployee'] as String? ?? '',
+      employeId: json['employeId'],
       descriptionEtat: json['descriptionEtat'] as String?,
       photoUrl: json['photoUrl'] as String?,
       patientId: json['patientId'],

@@ -94,6 +94,11 @@ class ErrorTranslator {
     if (clean.contains('Un parent avec ce numéro de téléphone existe déjà')) {
       return 'Un parent avec ce numéro de téléphone existe déjà.'.tr;
     }
+    if (clean.contains('Conflit Patient') ||
+        clean.contains('Conflit Psychologue') ||
+        clean.contains('Conflit d\'horaires :')) {
+      return clean;
+    }
     if (clean.contains('Conflit d\'horaires') || clean.contains('Ce praticien a déjà une séance')) {
       return 'Ce praticien a déjà une séance programmée sur ce créneau.'.tr;
     }

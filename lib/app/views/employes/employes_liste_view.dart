@@ -375,13 +375,18 @@ class EmployesListeView extends GetView<EmployesListeController> {
                           const SizedBox(height: 4),
                           Row(
                             children: [
-                              StatusBadge.active(label: emp.roleLabel),
+                              Flexible(
+                                child: StatusBadge.active(label: emp.roleLabel),
+                              ),
                               const SizedBox(width: 8),
-                              Text(
-                                '@${emp.username}',
-                                style: AppTextStyles.iosCaption1.copyWith(
-                                  color: AppColors.textSecondary,
-                                  fontWeight: FontWeight.w600,
+                              Expanded(
+                                child: Text(
+                                  '@${emp.username}',
+                                  style: AppTextStyles.iosCaption1.copyWith(
+                                    color: AppColors.textSecondary,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
                                 ),
                               ),
                             ],

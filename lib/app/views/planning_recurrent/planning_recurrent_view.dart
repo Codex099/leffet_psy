@@ -3,8 +3,8 @@ import 'package:get/get.dart';
 import '../../controllers/planning_recurrent_controller.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
+import '../../utils/time_utils.dart';
 import '../../widgets/app_button.dart';
-import '../../widgets/app_text_field.dart';
 import '../../widgets/creative_app_bar.dart';
 import '../../widgets/state_placeholder.dart';
 import '../../widgets/app_section_header.dart';
@@ -252,26 +252,126 @@ class PlanningRecurrentView extends GetView<PlanningRecurrentController> {
                           Row(
                             children: [
                               Expanded(
-                                child: AppTextField(
-                                  label: 'Heure de début'.tr,
-                                 hintText: '09:00',
-                                 controller: TextEditingController(
-                                    text: controller.heureDebut.value,
-                                  ),
-                                  onChanged: (v) =>
-                                      controller.updateHeureDebut(v),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Heure de début'.tr,
+                                      style: AppTextStyles.fieldLabel,
+                                    ),
+                                    const SizedBox(height: 6),
+                                    InkWell(
+                                      borderRadius: BorderRadius.circular(14),
+                                      onTap: () async {
+                                        final picked = await showTimePicker(
+                                          context: context,
+                                          initialTime: TimeUtils.parseTimeOfDay(
+                                            controller.heureDebut.value,
+                                          ),
+                                        );
+                                        if (picked != null) {
+                                          controller.updateHeureDebut(
+                                            TimeUtils.formatTimeOfDay(picked),
+                                          );
+                                        }
+                                      },
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 14,
+                                          vertical: 14,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.fieldBackground,
+                                          borderRadius:
+                                              BorderRadius.circular(14),
+                                          border: Border.all(
+                                            color: AppColors.border,
+                                          ),
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            const Icon(
+                                              Icons.schedule_rounded,
+                                              size: 18,
+                                              color: AppColors.primary,
+                                            ),
+                                            const SizedBox(width: 8),
+                                            Expanded(
+                                              child: Text(
+                                                controller.heureDebut.value,
+                                                style: AppTextStyles.bodyMedium
+                                                    .copyWith(
+                                                  fontWeight: FontWeight.w700,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                               const SizedBox(width: 12),
                               Expanded(
-                                child: AppTextField(
-                                  label: 'Heure de fin'.tr,
-                                 hintText: '09:45',
-                                 controller: TextEditingController(
-                                    text: controller.heureFin.value,
-                                  ),
-                                  onChanged: (v) =>
-                                      controller.updateHeureFin(v),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Heure de fin'.tr,
+                                      style: AppTextStyles.fieldLabel,
+                                    ),
+                                    const SizedBox(height: 6),
+                                    InkWell(
+                                      borderRadius: BorderRadius.circular(14),
+                                      onTap: () async {
+                                        final picked = await showTimePicker(
+                                          context: context,
+                                          initialTime: TimeUtils.parseTimeOfDay(
+                                            controller.heureFin.value,
+                                          ),
+                                        );
+                                        if (picked != null) {
+                                          controller.updateHeureFin(
+                                            TimeUtils.formatTimeOfDay(picked),
+                                          );
+                                        }
+                                      },
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 14,
+                                          vertical: 14,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.fieldBackground,
+                                          borderRadius:
+                                              BorderRadius.circular(14),
+                                          border: Border.all(
+                                            color: AppColors.border,
+                                          ),
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            const Icon(
+                                              Icons.schedule_rounded,
+                                              size: 18,
+                                              color: AppColors.secondary,
+                                            ),
+                                            const SizedBox(width: 8),
+                                            Expanded(
+                                              child: Text(
+                                                controller.heureFin.value,
+                                                style: AppTextStyles.bodyMedium
+                                                    .copyWith(
+                                                  fontWeight: FontWeight.w700,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ],
@@ -351,26 +451,114 @@ class PlanningRecurrentView extends GetView<PlanningRecurrentController> {
                                   ),
                                   const SizedBox(width: 10),
                                   Expanded(
-                                    child: AppTextField(
-                                      label: 'Début'.tr,
-                                     hintText: '09:00',
-                                     controller: TextEditingController(
-                                        text: start,
+                                    child: InkWell(
+                                      borderRadius: BorderRadius.circular(12),
+                                      onTap: () async {
+                                        final picked = await showTimePicker(
+                                          context: context,
+                                          initialTime: TimeUtils.parseTimeOfDay(
+                                            start,
+                                          ),
+                                        );
+                                        if (picked != null) {
+                                          controller.updateSlotForDay(
+                                            d,
+                                            debut: TimeUtils.formatTimeOfDay(
+                                              picked,
+                                            ),
+                                          );
+                                        }
+                                      },
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                          vertical: 11,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.fieldBackground,
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                          border: Border.all(
+                                            color: AppColors.border,
+                                          ),
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            const Icon(
+                                              Icons.schedule_rounded,
+                                              size: 15,
+                                              color: AppColors.primary,
+                                            ),
+                                            const SizedBox(width: 6),
+                                            Flexible(
+                                              child: Text(
+                                                '${'Début'.tr}: $start',
+                                                style: AppTextStyles.iosCaption1
+                                                    .copyWith(
+                                                  fontWeight: FontWeight.w700,
+                                                ),
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
-                                      onChanged: (v) => controller
-                                          .updateSlotForDay(d, debut: v),
                                     ),
                                   ),
                                   const SizedBox(width: 8),
                                   Expanded(
-                                    child: AppTextField(
-                                      label: 'Fin'.tr,
-                                     hintText: '09:45',
-                                     controller: TextEditingController(
-                                        text: end,
+                                    child: InkWell(
+                                      borderRadius: BorderRadius.circular(12),
+                                      onTap: () async {
+                                        final picked = await showTimePicker(
+                                          context: context,
+                                          initialTime: TimeUtils.parseTimeOfDay(
+                                            end,
+                                          ),
+                                        );
+                                        if (picked != null) {
+                                          controller.updateSlotForDay(
+                                            d,
+                                            fin: TimeUtils.formatTimeOfDay(
+                                              picked,
+                                            ),
+                                          );
+                                        }
+                                      },
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                          vertical: 11,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.fieldBackground,
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                          border: Border.all(
+                                            color: AppColors.border,
+                                          ),
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            const Icon(
+                                              Icons.schedule_rounded,
+                                              size: 15,
+                                              color: AppColors.secondary,
+                                            ),
+                                            const SizedBox(width: 6),
+                                            Flexible(
+                                              child: Text(
+                                                '${'Fin'.tr}: $end',
+                                                style: AppTextStyles.iosCaption1
+                                                    .copyWith(
+                                                  fontWeight: FontWeight.w700,
+                                                ),
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
-                                      onChanged: (v) => controller
-                                          .updateSlotForDay(d, fin: v),
                                     ),
                                   ),
                                 ],
@@ -523,7 +711,25 @@ class PlanningRecurrentView extends GetView<PlanningRecurrentController> {
                       ),
                       Obx(() {
                         if (!controller.creneauxAutomatiques.value) {
-                          return const SizedBox.shrink();
+                          return SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(
+                              'Générer les 4 prochaines semaines maintenant'.tr,
+                              style: AppTextStyles.bodyMedium.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            subtitle: Text(
+                              'Crée les séances sur l\'agenda pour la période sans renouvellement automatique.'.tr,
+                              style: AppTextStyles.bodySmall.copyWith(
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                            value: controller.generateNowOnManual.value,
+                            activeThumbColor: AppColors.secondary,
+                            onChanged: (val) =>
+                                controller.generateNowOnManual.value = val,
+                          );
                         }
                         return Container(
                           margin: const EdgeInsets.only(top: 12),

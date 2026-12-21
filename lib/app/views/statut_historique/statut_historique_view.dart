@@ -84,10 +84,14 @@ class StatutHistoriqueView extends GetView<StatutHistoriqueController> {
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Text(
-                                        item.statut,
-                                        style: AppTextStyles.cardName,
+                                      Expanded(
+                                        child: Text(
+                                          item.statut,
+                                          style: AppTextStyles.cardName,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
                                       ),
+                                      const SizedBox(width: 8),
                                       StatusBadge.custom(
                                         label: item.statut,
                                         color: AppColors.primary,

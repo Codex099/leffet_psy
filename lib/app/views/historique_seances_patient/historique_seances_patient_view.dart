@@ -7,6 +7,7 @@ import '../../widgets/creative_app_bar.dart';
 import '../../widgets/state_placeholder.dart';
 import '../../models/seance_model.dart';
 import '../../routes/app_routes.dart';
+import '../../utils/time_utils.dart';
 
 class HistoriqueSeancesPatientView
    extends GetView<HistoriqueSeancesPatientController> {
@@ -146,15 +147,15 @@ class HistoriqueSeancesPatientView
       children: [
         Icon(icon, size: 18, color: AppColors.primary),
         const SizedBox(width: 8),
-        Text(title, style: AppTextStyles.sectionTitle),
+        Expanded(child: Text(title, style: AppTextStyles.sectionTitle)),
       ],
     );
   }
 
   Widget _buildIndividuelCard(SeanceModel s) {
     final date = s.date;
-    final heureDebut = s.heureDebut;
-    final heureFin = s.heureFin;
+    final heureDebut = TimeUtils.formatShortTime(s.heureDebut);
+    final heureFin = TimeUtils.formatShortTime(s.heureFin);
     final statut = s.statut;
 
     Color statutColor;
@@ -268,8 +269,8 @@ class HistoriqueSeancesPatientView
 
   Widget _buildGroupeCard(Map<String, dynamic> s) {
     final date = s['date'] as String? ?? '';
-   final heureDebut = s['heure_debut'] as String? ?? '';
-   final heureFin = s['heure_fin'] as String? ?? '';
+   final heureDebut = TimeUtils.formatShortTime(s['heure_debut'] as String? ?? '');
+   final heureFin = TimeUtils.formatShortTime(s['heure_fin'] as String? ?? '');
    final statut = s['statut'] as String? ?? 'planifiee';
    final groupeNom =
         (s['groupe'] as Map<String, dynamic>?)?['nom'] as String? ?? 'Groupe'.tr;

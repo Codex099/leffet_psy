@@ -216,7 +216,7 @@ class ProfilView extends GetView<ProfilController> {
                   crossAxisCount: 2,
                   mainAxisSpacing: 12,
                   crossAxisSpacing: 12,
-                  childAspectRatio: 1.35,
+                  childAspectRatio: 1.25,
                 ),
                 delegate: SliverChildListDelegate([
                   _buildClinicalGridItem(
@@ -329,6 +329,43 @@ class ProfilView extends GetView<ProfilController> {
                       onTap: () => _showReminderModeSheet(context),
                     );
                   }),
+                  IosCardTile(
+                    leading: _tintedIconCircle(
+                      Icons.notifications_active_rounded,
+                      const Color(0xFF0A5C8F),
+                      AppColors.primary.withValues(alpha: 0.1),
+                    ),
+                    title: 'Tester les notifications'.tr,
+                    subtitle: 'Envoyer une notification de test immédiate'.tr,
+                    showChevron: true,
+                    onTap: () async {
+                      final pendingCount =
+                          await NotificationService.sendTestNotification();
+                      if (pendingCount < 0) {
+                        Get.snackbar(
+                          'Autorisation requise'.tr,
+                          'Veuillez autoriser les notifications dans les paramètres.'
+                              .tr,
+                          snackPosition: SnackPosition.BOTTOM,
+                          mainButton: TextButton(
+                            onPressed: () =>
+                                NotificationService.openSystemSettings(),
+                            child: Text('Paramètres'.tr),
+                          ),
+                        );
+                      } else {
+                        final msg = pendingCount > 0
+                            ? '$pendingCount ${'Rappel(s) planifié(s)'.tr}'
+                            : 'Aucun rappel planifié (vérifiez vos séances futures)'
+                                .tr;
+                        Get.snackbar(
+                          'Notification envoyée'.tr,
+                          msg,
+                          snackPosition: SnackPosition.BOTTOM,
+                        );
+                      }
+                    },
+                  ),
                   IosCardTile(
                     leading: _tintedIconCircle(
                       Icons.language_rounded,

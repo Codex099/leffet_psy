@@ -1,4 +1,5 @@
 // ignore_for_file: use_null_aware_elements
+import "package:dio/dio.dart";
 import "package:flutter/material.dart";
 
 import "package:get/get.dart";
@@ -1316,15 +1317,21 @@ class AssistantIaController extends GetxController {
       }
     }
 
+    final timeRange = (heureDebut != null &&
+            heureDebut.isNotEmpty &&
+            heureFin != null &&
+            heureFin.isNotEmpty)
+        ? ' [$heureDebut - $heureFin]'
+        : (heureDebut != null && heureDebut.isNotEmpty ? ' [$heureDebut]' : '');
+    final fullDesc = '$description$timeRange'.trim();
+
     final payload = <String, dynamic>{
       'titre': titre,
-      if (description.isNotEmpty) 'description': description,
+      if (fullDesc.isNotEmpty) 'description': fullDesc,
       'statut': 'a_faire',
       if (ordre != null) 'ordre': ordre,
       if (assigneId != null) 'assigne_a': assigneId,
       if (datePrevue != null && datePrevue.isNotEmpty) 'date_prevue': datePrevue,
-      if (heureDebut != null && heureDebut.isNotEmpty) 'heure_debut': heureDebut,
-      if (heureFin != null && heureFin.isNotEmpty) 'heure_fin': heureFin,
     };
 
     final created = await _planService.createSousEtape(planId, etapeId, payload);
@@ -1547,31 +1554,41 @@ class AssistantIaController extends GetxController {
       if (employeId != null) 'employe_ids': [employeId],
     };
 
-    final created = await _seanceService.createSeance(payload);
+    try {
+      final created = await _seanceService.createSeance(payload);
 
-    final snackMsg = isArabic
-        ? 'تم حجز الجلسة بنجاح ليوم $date ($heureDebut - $heureFin)${employeNom != null ? " مع $employeNom" : ""}'
-        : 'Séance planifiée le $date de $heureDebut à $heureFin${employeNom != null ? " avec $employeNom" : ""}';
+      final snackMsg = isArabic
+          ? 'تم حجز الجلسة بنجاح ليوم $date ($heureDebut - $heureFin)${employeNom != null ? " مع $employeNom" : ""}'
+          : 'Séance planifiée le $date de $heureDebut à $heureFin${employeNom != null ? " avec $employeNom" : ""}';
 
-    Get.snackbar(
-      'Séance planifiée ! 📅'.tr,
-      snackMsg,
-      snackPosition: SnackPosition.TOP,
-      backgroundColor: const Color(0xFF0D9488),
-      colorText: Colors.white,
-      duration: const Duration(seconds: 4),
-    );
+      Get.snackbar(
+        'Séance planifiée ! 📅'.tr,
+        snackMsg,
+        snackPosition: SnackPosition.TOP,
+        backgroundColor: const Color(0xFF0D9488),
+        colorText: Colors.white,
+        duration: const Duration(seconds: 4),
+      );
 
-    return {
-      'success': true,
-      'seance_id': created.id.toString(),
-      'date': created.date,
-      'heure_debut': created.heureDebut,
-      'heure_fin': created.heureFin,
-      'assigne_a': employeNom ?? currentUserName.value,
-      'patient_id': pid,
-      'message': 'Séance planifiée avec succès',
-    };
+      return {
+        'success': true,
+        'seance_id': created.id.toString(),
+        'date': created.date,
+        'heure_debut': created.heureDebut,
+        'heure_fin': created.heureFin,
+        'assigne_a': employeNom ?? currentUserName.value,
+        'patient_id': pid,
+        'message': 'Séance planifiée avec succès',
+      };
+    } on DioException catch (e) {
+      final detail = e.response?.data is Map
+          ? (e.response?.data['detail']?.toString() ?? '')
+          : '';
+      return {
+        'success': false,
+        'error': detail.isNotEmpty ? detail : (e.message ?? e.toString()),
+      };
+    }
   }
 
   Future<Map<String, Object?>> _fcAjouterNotePatient(

@@ -5,6 +5,8 @@ import '../config/api_config.dart';
 import '../models/employee_model.dart';
 import 'cache_manager.dart';
 import 'dio_client.dart';
+import 'notification_service.dart';
+import 'persistent_cache_service.dart';
 
 class AuthService {
  final Dio _dio = DioClient.instance;
@@ -17,6 +19,10 @@ class AuthService {
     required String username,
     required String password,
   }) async {
+    await _storage.delete(key: ApiConfig.secureKeyUser);
+    AppCacheManager.clearAll();
+    await PersistentCacheService.clearAll();
+
     final response = await _dio.post(
       ApiConfig.authLogin,
       data: {'username': username, 'password': password},
@@ -46,6 +52,8 @@ class AuthService {
     await _storage.delete(key: ApiConfig.secureKeyToken);
     await _storage.delete(key: ApiConfig.secureKeyUser);
     AppCacheManager.clearAll();
+    await PersistentCacheService.clearAll();
+    await NotificationService.cancelAll();
     DioClient.reset();
   }
 

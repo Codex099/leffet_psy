@@ -148,7 +148,9 @@ class PatientPlanningRecurrentModel {
   final dynamic employeId; // Conserved for backward compatibility
   final List<dynamic>? employeIds;
   final String? modeGeneration; // 'auto' | 'manuel'
- final int? horizonJours;
+  final int? horizonJours;
+  final int generatedCount;
+  final List<String> conflicts;
 
   PatientPlanningRecurrentModel({
     required this.id,
@@ -162,6 +164,8 @@ class PatientPlanningRecurrentModel {
     this.employeIds,
     this.modeGeneration,
     this.horizonJours,
+    this.generatedCount = 0,
+    this.conflicts = const [],
   });
 
   factory PatientPlanningRecurrentModel.fromJson(Map<String, dynamic> json) {
@@ -181,6 +185,11 @@ class PatientPlanningRecurrentModel {
           (json['employe_id'] != null ? [parseId(json['employe_id'])] : []),
       modeGeneration: json['mode_generation'] as String?,
       horizonJours: parseNullableInt(json['horizon_jours']),
+      generatedCount: parseNullableInt(json['generated_count']) ?? 0,
+      conflicts: parseList(json['conflicts'])
+              ?.map((e) => e.toString())
+              .toList() ??
+          const [],
     );
   }
 

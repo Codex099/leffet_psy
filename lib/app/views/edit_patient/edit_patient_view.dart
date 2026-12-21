@@ -272,12 +272,16 @@ class EditPatientView extends GetView<EditPatientController> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          controller.dateNaissance.value.isEmpty
-                              ? 'Sélectionner la date de naissance'.tr
-                             : controller.dateNaissance.value,
-                          style: AppTextStyles.bodyMedium,
+                        Expanded(
+                          child: Text(
+                            controller.dateNaissance.value.isEmpty
+                                ? 'Sélectionner la date de naissance'.tr
+                               : controller.dateNaissance.value,
+                            style: AppTextStyles.bodyMedium,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
+                        const SizedBox(width: 8),
                         const Icon(
                           Icons.calendar_month_outlined,
                           color: AppColors.primary,
@@ -422,16 +426,20 @@ class EditPatientView extends GetView<EditPatientController> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          controller.dateCas.value.isEmpty
-                              ? 'Sélectionner la date du cas'.tr
-                             : controller.dateCas.value,
-                          style: AppTextStyles.bodyMedium.copyWith(
-                            color: controller.dateCas.value.isEmpty
-                                ? AppColors.textSecondary
-                                : AppColors.textPrimary,
+                        Expanded(
+                          child: Text(
+                            controller.dateCas.value.isEmpty
+                                ? 'Sélectionner la date du cas'.tr
+                               : controller.dateCas.value,
+                            style: AppTextStyles.bodyMedium.copyWith(
+                              color: controller.dateCas.value.isEmpty
+                                  ? AppColors.textSecondary
+                                  : AppColors.textPrimary,
+                            ),
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
+                        const SizedBox(width: 8),
                         const Icon(
                           Icons.calendar_today_rounded,
                           color: AppColors.primary,
@@ -821,12 +829,21 @@ class EditPatientView extends GetView<EditPatientController> {
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: AppTextStyles.bodySmall),
-          Text(
-            value,
-            style: AppTextStyles.bodyMedium.copyWith(
-              color: AppColors.secondary,
+          Flexible(
+            flex: 2,
+            child: Text(label, style: AppTextStyles.bodySmall),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            flex: 3,
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: AppTextStyles.bodyMedium.copyWith(
+                color: AppColors.secondary,
+              ),
             ),
           ),
         ],
@@ -987,6 +1004,7 @@ class EditPatientView extends GetView<EditPatientController> {
 
                   // Sélecteur de rôle familial
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: role,
                     decoration: InputDecoration(
                       labelText: 'Rôle familial'.tr,

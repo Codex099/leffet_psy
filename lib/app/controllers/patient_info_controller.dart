@@ -61,9 +61,12 @@ class PatientInfoController extends GetxController {
   final AuthService _authService = AuthService();
   final SeanceService _seanceService = SeanceService();
   final SeanceGroupeService _seanceGroupeService = SeanceGroupeService();
+  final PlanningRecurrentService _planningService = PlanningRecurrentService();
   final ImagePicker _picker = ImagePicker();
 
   final Rx<PatientModel?> patient = Rx<PatientModel?>(null);
+  final Rx<PatientPlanningRecurrentModel?> patientPlanning =
+      Rx<PatientPlanningRecurrentModel?>(null);
   final RxList<PatientParentModel> parents = <PatientParentModel>[].obs;
   final RxList<PlanTherapeutiqueModel> plans = <PlanTherapeutiqueModel>[].obs;
   final RxList<NotePatientModel> notes = <NotePatientModel>[].obs;
@@ -169,6 +172,7 @@ class PatientInfoController extends GetxController {
         _loadNotes(id),
         _loadStatutHistorique(id),
         _loadComptesRendus(id),
+        _loadPlanningRecurrent(id),
       ]);
 
       final results = await Future.wait([patientFuture, subResourcesFuture]);
@@ -205,6 +209,54 @@ class PatientInfoController extends GetxController {
       parents.value = await _patientService.getPatientParents(id);
     } catch (_) {
       parents.value = [];
+    }
+  }
+
+  Future<void> _loadPlanningRecurrent(dynamic id) async {
+    try {
+      patientPlanning.value = await _planningService.getPlanningRecurrent(id);
+    } catch (_) {
+      patientPlanning.value = null;
+    }
+  }
+
+  Future<void> toggleCreneauxAutomatiques(bool enabled) async {
+    if (patientId == null) return;
+    final current = patientPlanning.value;
+    if (current == null || current.joursSemaine.isEmpty) {
+      Get.snackbar(
+        'Configuration requise'.tr,
+        'Veuillez d\'abord définir les créneaux récurrents du patient.'.tr,
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return;
+    }
+    try {
+      final updated = await _planningService.setPlanningRecurrent(patientId!, {
+        'jours_semaine': current.joursSemaine,
+        'heure_debut': current.heureDebut.isNotEmpty ? current.heureDebut : '09:00',
+        'heure_fin': current.heureFin.isNotEmpty ? current.heureFin : '09:45',
+        if (current.employeId != null) 'employe_id': current.employeId,
+        if (current.employeIds != null) 'employe_ids': current.employeIds,
+        'mode_generation': enabled ? 'auto' : 'manuel',
+        'horizon_jours': current.horizonJours ?? 28,
+      });
+      patientPlanning.value = updated;
+      AppCacheManager.invalidate(CacheKeys.patientPlanning(patientId));
+      AppCacheManager.invalidateTag(CacheTags.seances);
+      Get.snackbar(
+        'Succès'.tr,
+        enabled
+            ? 'Créneaux automatiques activés (4 semaines).'.tr
+            : 'Créneaux automatiques désactivés (mode manuel).'.tr,
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    } catch (e) {
+      Get.snackbar(
+        'Erreur'.tr,
+        e.toString(),
+        snackPosition: SnackPosition.BOTTOM,
+      );
     }
   }
 
